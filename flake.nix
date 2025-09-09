@@ -50,6 +50,7 @@
         pyPackages.cmsis-pack-manager
         pyPackages.pyocd
         pyPackages.tqdm
+        mcuboot-imgtool
 
         # protobuf
         pyPackages.protobuf
