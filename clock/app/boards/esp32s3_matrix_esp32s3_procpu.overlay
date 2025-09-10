@@ -1,10 +1,12 @@
 / {
-	chosen {
-		zephyr,console = &usb_serial;
-		zephyr,shell-uart = &usb_serial;
-	};
+    chosen {
+        zephyr,console = &usb_serial;
+        zephyr,shell-uart = &usb_serial;
+        zephyr,flash = &flash0;
+        zephyr,display = &rgb_matrix;
+    };
 };
 
 &usb_serial {
-	status = "okay";
+    status = "okay";
 };
