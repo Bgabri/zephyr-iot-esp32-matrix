@@ -1,0 +1,23 @@
+#include "utils.hpp"
+
+#include <zephyr/kernel.h>
+#include <zephyr/kernel/thread.h>
+#include <zephyr/sys/printk.h>
+
+
+void print_current_thread_info() {
+    struct k_thread *t = k_current_get();
+    size_t unused = 0;
+    size_t total = t->stack_info.size;
+    k_thread_stack_space_get(t, &unused);
+    size_t used = total - unused;
+
+    struct k_thread_runtime_stats thread_stats;
+    k_thread_runtime_stats_get(t, &thread_stats);
+    struct k_thread_runtime_stats cpu_stats;
+    k_thread_runtime_stats_all_get(&cpu_stats);
+
+    int cpu = thread_stats.execution_cycles * 100 / cpu_stats.execution_cycles;
+
+    printk("%s\tSTACK: unused %zu used %zu/%zu (%zu%%)\tCPU: %d%%\n", t->name, unused, used, total, (used * 100) / total, cpu);
+}
