@@ -41,7 +41,7 @@
         cmake
         ninja
 
-        # west python dependencies
+        # python dependencies
         python3
         pyPackages.venvShellHook
         pyPackages.virtualenv
@@ -50,6 +50,7 @@
         pyPackages.cmsis-pack-manager
         pyPackages.pyocd
         pyPackages.tqdm
+        pyPackages.pillow
         mcuboot-imgtool
 
         # protobuf

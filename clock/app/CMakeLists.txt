@@ -5,4 +5,16 @@ project(app LANGUAGES C)
 
 zephyr_include_directories(src)
 
-target_sources(app PRIVATE src/main.c)
+zephyr_library_include_directories(
+    src
+)
+
+zephyr_library_sources(
+    src/MatrixDisplay.cpp
+    src/utils.cpp
+)
+
+include(embed_png.cmake)
+embed_png(assets Assets)
+
+target_sources(app PRIVATE src/main.cpp)
