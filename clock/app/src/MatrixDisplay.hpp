@@ -30,7 +30,7 @@ class MatrixDisplay {
     struct display_buffer_descriptor bufferDescriptor;
 
    public:
-    float brightness = 1.0f;
+    uint8_t brightness = 255;
     uint16_t width;
     uint16_t height;
     MatrixDisplay(const struct device *dev = nullptr);

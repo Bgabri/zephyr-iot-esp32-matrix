@@ -1,5 +1,6 @@
 #include "MatrixDisplay.hpp"
 
+#include <math.h>
 #include <zephyr/device.h>
 #include <zephyr/drivers/display.h>
 #include <zephyr/logging/log.h>
@@ -30,7 +31,7 @@ MatrixDisplay::MatrixDisplay(const struct device *dev) {
     height = capabilities.y_resolution;
 
     bufferDescriptor = {
-        .buf_size = (uint32_t) width * height,
+        .buf_size = (uint32_t)width * height,
         .width = width,
         .height = height,
         .pitch = width,
@@ -53,9 +54,10 @@ pixel_24 MatrixDisplay::getPixel(uint16_t x, uint16_t y) {
 }
 
 void MatrixDisplay::drawBuffer(const pixel_32 *buf, uint16_t width, uint16_t height) {
+    // TODO: misnomer
     if (width < this->width) width = this->width;
     if (height < this->height) height = height;
-    
+
     // TODO: OPTIMISE:
     for (uint16_t y = 0; y < height; y++) {
         for (uint16_t x = 0; x < width; x++) {
@@ -66,13 +68,26 @@ void MatrixDisplay::drawBuffer(const pixel_32 *buf, uint16_t width, uint16_t hei
     }
 }
 
+/**
+ * @brief Divide two uint8_t values, rounding to nearest integer
+ * @param v Value to be divided
+ * @param d Divisor
+ * @return Result of division, rounded to nearest integer
+ */
+uint8_t div_u8(uint8_t v, uint8_t d) {
+    if (d == 0) return 0;
+    return (uint8_t)((float)v / (float)d + 0.5f);
+}
 void MatrixDisplay::draw() {
+    pixel_24 temp[MAX_MATRIX_DISPLAY_BUFFER_SIZE];
+
     for (uint16_t i = 0; i < width * height; i++) {
-        buffer[i].r = (uint8_t)(buffer[i].r * brightness);
-        buffer[i].g = (uint8_t)(buffer[i].g * brightness);
-        buffer[i].b = (uint8_t)(buffer[i].b * brightness);
+        temp[i].r = div_u8(buffer[i].r, 256-brightness);
+        temp[i].g = div_u8(buffer[i].g, 256-brightness);
+        temp[i].b = div_u8(buffer[i].b, 256-brightness);
     }
-    display_write(device, 0, 0, &bufferDescriptor, buffer);
+
+    display_write(device, 0, 0, &bufferDescriptor, temp);
 }
 
 void MatrixDisplay::clear() {

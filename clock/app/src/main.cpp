@@ -88,7 +88,7 @@ void color_wheel(MatrixDisplay &display) {
                 float r = atan2(y - hh, x - hw);
 
                 float hue = r + 3.1415926f + phase;
-                float sat = sin(t * 0.2f) * 0.5 + 0.5;
+                float sat = sinf(t * 0.2f) * 0.5f + 0.5f;
                 float val = 1.0f - (d / radius);
                 pixel_24 c = hsv_to_rgb(hue, sat, val);
                 display.setPixel(x, y, c);
@@ -104,10 +104,11 @@ void color_wheel(MatrixDisplay &display) {
     }
 }
 
+void draw_image(MatrixDisplay &display, const Assets::Image &img) {
+    display.drawBuffer((pixel_32 *)img.data, img.width, img.height);
+}
+
 int main() {
     MatrixDisplay display;
-    display.brightness = 0.1f;
-    color_wheel(display);
-
     return 0;
 }
