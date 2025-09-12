@@ -111,15 +111,15 @@ void draw_image(MatrixDisplay &display, const Assets::Image &img) {
     display.drawBuffer((pixel_32 *)img.data, img.width, img.height);
 }
 
-float die_temp(const struct device *sensor) {
+Null<float> die_temp(const struct device *sensor) {
     struct sensor_value value;
     if (sensor_sample_fetch(sensor) < 0) {
         LOG_ERR("Failed to fetch sample from temperature sensor");
-        return -127;
+        return {};
     }
     if (sensor_channel_get(sensor, SENSOR_CHAN_DIE_TEMP, &value) < 0) {
         LOG_ERR("Failed to get temperature value");
-        return -127;
+        return {};
     }
     float temp_c = sensor_value_to_double(&value);
     return temp_c;
@@ -132,12 +132,10 @@ int main() {
         return 1;
     }
 
-    
-    while (1) {
-        float temp = die_temp(tempSensor);
-        printk("Die Temp: %f\n", temp);
-        k_msleep(100);
-    }
+
+    float temp = die_temp(tempSensor);
+    printk("Die Temp: %f\n", temp);
+
 
     return 0;
 }
