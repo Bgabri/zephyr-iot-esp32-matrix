@@ -1,4 +1,7 @@
 #include <math.h>
+#include <zephyr/device.h>
+#include <zephyr/devicetree.h>
+#include <zephyr/drivers/sensor.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
@@ -108,7 +111,33 @@ void draw_image(MatrixDisplay &display, const Assets::Image &img) {
     display.drawBuffer((pixel_32 *)img.data, img.width, img.height);
 }
 
+float die_temp(const struct device *sensor) {
+    struct sensor_value value;
+    if (sensor_sample_fetch(sensor) < 0) {
+        LOG_ERR("Failed to fetch sample from temperature sensor");
+        return -127;
+    }
+    if (sensor_channel_get(sensor, SENSOR_CHAN_DIE_TEMP, &value) < 0) {
+        LOG_ERR("Failed to get temperature value");
+        return -127;
+    }
+    float temp_c = sensor_value_to_double(&value);
+    return temp_c;
+}
+
 int main() {
-    MatrixDisplay display;
+    const struct device *tempSensor = DEVICE_DT_GET(DT_ALIAS(die_temp0));
+    if (!device_is_ready(tempSensor)) {
+        LOG_ERR("Temperature sensor device is not ready");
+        return 1;
+    }
+
+    
+    while (1) {
+        float temp = die_temp(tempSensor);
+        printk("Die Temp: %f\n", temp);
+        k_msleep(100);
+    }
+
     return 0;
 }

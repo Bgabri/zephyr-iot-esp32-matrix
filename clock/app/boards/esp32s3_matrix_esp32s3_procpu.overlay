@@ -7,6 +7,11 @@
     };
 };
 
+&coretemp {
+    status = "okay";
+};
+
 &usb_serial {
     status = "okay";
 };
+
