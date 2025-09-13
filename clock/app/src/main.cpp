@@ -126,16 +126,38 @@ Null<float> die_temp(const struct device *sensor) {
 }
 
 int main() {
-    const struct device *tempSensor = DEVICE_DT_GET(DT_ALIAS(die_temp0));
-    if (!device_is_ready(tempSensor)) {
-        LOG_ERR("Temperature sensor device is not ready");
-        return 1;
-    }
-
-
-    float temp = die_temp(tempSensor);
-    printk("Die Temp: %f\n", temp);
-
-
+    
     return 0;
 }
+
+void temp_monitor() {
+    const struct device *tempSensor = DEVICE_DT_GET(DT_ALIAS(die_temp0));
+
+    if (!device_is_ready(tempSensor)) {
+        LOG_ERR("Temperature sensor device is not ready");
+        return;
+    }
+
+    while (1) {
+        k_msleep(500);
+        Null<float> temp = die_temp(tempSensor);
+        if (!temp) {
+            LOG_ERR("Die Temp unavailable");
+            continue;
+        }
+
+        printk("Die Temp: %f\n", temp.get());
+
+        if (temp.get() < 60) continue;
+
+        MatrixDisplay display;
+        display.blank();
+        k_oops();
+    }
+}
+
+K_THREAD_DEFINE(
+    die_temp_monitor, 1024, temp_monitor,
+    NULL, NULL, NULL,
+    7, 0, 0  //
+);

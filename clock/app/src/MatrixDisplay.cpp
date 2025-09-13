@@ -79,19 +79,21 @@ uint8_t div_u8(uint8_t v, uint8_t d) {
     return (uint8_t)((float)v / (float)d + 0.5f);
 }
 void MatrixDisplay::draw() {
-    pixel_24 temp[MAX_MATRIX_DISPLAY_BUFFER_SIZE];
 
     for (uint16_t i = 0; i < width * height; i++) {
-        temp[i].r = div_u8(buffer[i].r, 256-brightness);
-        temp[i].g = div_u8(buffer[i].g, 256-brightness);
-        temp[i].b = div_u8(buffer[i].b, 256-brightness);
+        temp_buffer[i].r = div_u8(buffer[i].r, 256-brightness);
+        temp_buffer[i].g = div_u8(buffer[i].g, 256-brightness);
+        temp_buffer[i].b = div_u8(buffer[i].b, 256-brightness);
     }
 
-    display_write(device, 0, 0, &bufferDescriptor, temp);
+    display_write(device, 0, 0, &bufferDescriptor, temp_buffer);
 }
 
-void MatrixDisplay::clear() {
-    display_clear(device);
+void MatrixDisplay::blank() {
+    for (uint16_t i = 0; i < width * height; i++) {
+        temp_buffer[i] = {0};
+    }
+    display_write(device, 0, 0, &bufferDescriptor, temp_buffer);
 }
 
 void MatrixDisplay::printInfo() {

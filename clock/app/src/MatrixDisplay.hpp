@@ -5,7 +5,7 @@
 
 #include "utils.hpp"
 
-#define MAX_MATRIX_DISPLAY_BUFFER_SIZE (8*8)
+#define MAX_MATRIX_DISPLAY_BUFFER_SIZE (8 * 8)
 
 typedef struct __PACKED {
     uint8_t r;
@@ -27,7 +27,10 @@ class MatrixDisplay {
     const struct device *device;
     struct display_capabilities capabilities;
     pixel_24 buffer[MAX_MATRIX_DISPLAY_BUFFER_SIZE] = {0};
+    pixel_24 temp_buffer[MAX_MATRIX_DISPLAY_BUFFER_SIZE];
     struct display_buffer_descriptor bufferDescriptor;
+
+    bool blanked;
 
    public:
     uint8_t brightness = 255;
@@ -40,7 +43,11 @@ class MatrixDisplay {
 
     void drawBuffer(const pixel_32 *buf, uint16_t width, uint16_t height);
     void draw();
-    void clear();
+
+    /**
+     * @brief Temporarily blanks the screen
+     */
+    void blank();
     void printInfo();
 };
 
