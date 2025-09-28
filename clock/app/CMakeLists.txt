@@ -12,6 +12,7 @@ zephyr_library_include_directories(
 zephyr_library_sources(
     src/MatrixDisplay.cpp
     src/utils.cpp
+    src/nvs.cpp
 )
 
 include(embed_png.cmake)
