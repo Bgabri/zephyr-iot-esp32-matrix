@@ -48,6 +48,7 @@
         pyPackages.pip
         pyPackages.west
         pyPackages.cmsis-pack-manager
+        pyPackages.jsonschema
         pyPackages.pyocd
         pyPackages.tqdm
         pyPackages.pillow

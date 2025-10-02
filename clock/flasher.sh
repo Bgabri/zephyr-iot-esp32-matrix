@@ -14,5 +14,5 @@ echo -e "\033[34m==========================\033[0m"
         echo -e "         Flashing         "
 echo -e "\033[34m==========================\033[0m"
 
-sudo west flash
+west flash
 west espressif monitor
