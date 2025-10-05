@@ -19,4 +19,6 @@ zephyr_library_sources(
 include(embed_png.cmake)
 embed_png(assets Assets)
 
+zephyr_linker_sources(SECTIONS src/sections-rom.ld)
+zephyr_linker_section(NAME http_resource_desc_my_service KVMA RAM_REGION GROUP RODATA_REGION)
 target_sources(app PRIVATE src/main.cpp)
