@@ -6,7 +6,7 @@
 
 #include "error.h"
 
-LOG_MODULE_REGISTER(wifi_ap, LOG_LEVEL_INF);
+LOG_MODULE_REGISTER(wifi_ap);
 
 void enable_dhcpv4_server(struct net_if *ap_iface, struct in_addr addr, struct in_addr netmaskAddr) {
     net_if_ipv4_set_gw(ap_iface, &addr);

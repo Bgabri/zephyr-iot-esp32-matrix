@@ -8,7 +8,7 @@
 #include <zephyr/net/wifi.h>
 #include <zephyr/net/wifi_mgmt.h>
 
-LOG_MODULE_REGISTER(wifi, LOG_LEVEL_INF);
+LOG_MODULE_REGISTER(wifi);
 
 void WiFiHandler::event_callback(uint64_t event, const void *info, size_t info_length) {}
 
