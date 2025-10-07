@@ -15,6 +15,7 @@ zephyr_library_sources(
     src/nvs.cpp
     src/utils.cpp
     src/error.c
+    src/MatrixService.cpp
 )
 
 zephyr_library_sources(
@@ -23,8 +24,8 @@ zephyr_library_sources(
 )
 
 include(embed_png.cmake)
-embed_png(assets Assets)
+embed_png(resources/assets Assets)
 
 zephyr_linker_sources(SECTIONS src/sections-rom.ld)
-zephyr_linker_section(NAME http_resource_desc_my_service KVMA RAM_REGION GROUP RODATA_REGION)
+zephyr_linker_section(NAME http_resource_desc_matrix_service KVMA RAM_REGION GROUP RODATA_REGION)
 target_sources(app PRIVATE src/main.cpp)
