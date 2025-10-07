@@ -12,16 +12,23 @@
 
 LOG_MODULE_REGISTER(nvs);
 
-NVS::NVS(u_int16_t sectors) {
+NVS::NVS(struct device* dev, off_t offset, uint16_t sectors) {
     int ret;
     struct flash_pages_info info = {};
+    if (dev == NULL) {
+        fs.flash_device = NVS_DEFAULT_PARTITION_DEVICE;
+        fs.offset = NVS_DEFAULT_PARTITION_OFFSET;
+    } else {
+        __ASSERT(offset >= 0, "Invalid offset");
+        fs.flash_device = dev;
+        fs.offset = offset;
+    }
 
-    fs.flash_device = NVS_DEFAULT_PARTITION_DEVICE;
     if (!device_is_ready(fs.flash_device)) {
         LOG_ERR("Flash device %s is not ready", fs.flash_device->name);
         return;
     }
-    fs.offset = NVS_DEFAULT_PARTITION_OFFSET;
+
     ret = flash_get_page_info_by_offs(fs.flash_device, fs.offset, &info);
 
     if (ret) {

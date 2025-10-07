@@ -32,5 +32,5 @@ void event_handler(struct net_mgmt_event_callback *cb,
                    uint64_t mgmt_event,
                    struct net_if *interface);
 void init();
-}  // namespace WiFi
+};  // namespace WiFi
 #endif  // WIFI_H
