@@ -7,13 +7,18 @@ zephyr_include_directories(src)
 
 zephyr_library_include_directories(
     src
-    wifi
+    net
 )
 
 zephyr_library_sources(
     src/MatrixDisplay.cpp
     src/utils.cpp
-    src/wifi/wifi.c
+    src/error.c
+)
+
+zephyr_library_sources(
+    src/net/wifi.cpp
+    src/net/WiFiAP.cpp
 )
 
 include(embed_png.cmake)
