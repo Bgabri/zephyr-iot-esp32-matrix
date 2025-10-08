@@ -1,10 +1,10 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
-#include "MatrixService.hpp"
 #include "error.h"
 #include "net/WiFiAP.hpp"
 #include "nvs.hpp"
+#include "services/HttpService.hpp"
 
 LOG_MODULE_REGISTER(main);
 
@@ -27,7 +27,7 @@ int main() {
         return -1;
     }
 
-    MatrixService::start();
+    HttpService::start();
     k_sleep(K_FOREVER);
     return 0;
 }

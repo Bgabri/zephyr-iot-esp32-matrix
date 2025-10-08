@@ -6,15 +6,15 @@ zephyr_include_directories(src)
 
 zephyr_library_include_directories(
     src
-    net
+    src/net
+    src/services
 )
 
 zephyr_library_sources(
+    src/error.c
     src/MatrixDisplay.cpp
     src/nvs.cpp
     src/utils.cpp
-    src/error.c
-    src/MatrixService.cpp
 )
 
 zephyr_library_sources(
@@ -22,11 +22,17 @@ zephyr_library_sources(
     src/net/WiFiAP.cpp
 )
 
+zephyr_library_sources(
+    src/services/HttpService.cpp
+    src/services/MatrixService.cpp
+    src/services/SensorService.cpp
+)
+
 include(embed_png.cmake)
 include(embed_web.cmake)
 embed_png(resources/assets Assets)
-embed_web_resources(resources/web 404.html)
+embed_web_resources(resources/web 404.html index.html)
 
 zephyr_linker_sources(SECTIONS src/sections-rom.ld)
-zephyr_linker_section(NAME http_resource_desc_matrix_service KVMA RAM_REGION GROUP RODATA_REGION)
+zephyr_linker_section(NAME http_resource_desc_http_service KVMA RAM_REGION GROUP RODATA_REGION)
 target_sources(app PRIVATE src/main.cpp)
