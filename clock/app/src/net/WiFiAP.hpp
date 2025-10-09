@@ -26,7 +26,8 @@ class WiFiAP : public WiFiHandler {
     struct in_addr netmaskAddr;
 
    public:
-    WiFiAP(const char *ssid = DEFAULT_WIFI_AP_SSID, const char *psk = DEFAULT_WIFI_AP_PSK);
+    WiFiAP(const char *ssid = DEFAULT_WIFI_AP_SSID, const char *psk = DEFAULT_WIFI_AP_PSK, uint8_t hidden = 0);
+    WiFiAP(uint8_t hidden): WiFiAP(DEFAULT_WIFI_AP_SSID, DEFAULT_WIFI_AP_PSK, hidden) {};
     ~WiFiAP() = default;
     void event_callback(uint64_t event, const void *info, size_t info_length) override;
     void set_config(const struct wifi_connect_req_params &config) {

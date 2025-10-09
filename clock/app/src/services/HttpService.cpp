@@ -10,34 +10,45 @@
 
 LOG_MODULE_REGISTER(http_service);
 
-const char response_404[] = {
+const uint8_t response_404[] = {
 #include "404.html.gz.inc"
 };
+
+const uint8_t main_page[] = {
+#include "index.html.gz.inc"
+};
+
+struct http_resource_detail_static index_resource_detail = {
+    .common = {
+        .bitmask_of_supported_http_methods = BIT(HTTP_GET),
+        .content_encoding = "gzip",
+    },
+    .static_data = (const uint8_t *)main_page,
+    .static_data_len = sizeof(main_page) - 1,
+};
+
+HTTP_RESOURCE_DEFINE(index_resource, http_service, "/", &index_resource_detail);
+
 int default_handler(struct http_client_ctx *client, enum http_data_status status,
                     const struct http_request_ctx *request_ctx,
                     struct http_response_ctx *response_ctx, void *user_data) {
     if (status != HTTP_SERVER_DATA_FINAL) return 0;
 
     response_ctx->status = HTTP_404_NOT_FOUND;
-    response_ctx->body = (const uint8_t *)response_404;
-    response_ctx->body_len = sizeof(response_404) - 1;
+    response_ctx->body = response_404;
+    response_ctx->body_len = sizeof(response_404);
     response_ctx->final_chunk = true;
 
-    HttpService::headers[0] = "Content-Encoding";
-    HttpService::headers[1] = "gzip";
-    response_ctx->headers = (http_header *)HttpService::headers;
-    response_ctx->header_count = 1;
+    SET_HTTP_HEADER(response_ctx, 0, "Content-Encoding", "gzip");
     return 0;
 }
 
 struct http_resource_detail_dynamic default_resource = {
     .common = {
-        .bitmask_of_supported_http_methods = BIT(HTTP_GET),
+        .bitmask_of_supported_http_methods = BIT(HTTP_GET),  // all methods
         .type = HTTP_RESOURCE_TYPE_DYNAMIC,
-        .content_encoding = "gzip",
     },
     .cb = default_handler,
-    .user_data = NULL,
 };
 
 int socket_create(const struct http_service_desc *svc, int af, int proto) {
@@ -70,7 +81,7 @@ struct http_service_config http_service_config = {
 };
 
 uint16_t http_service_port = 80;
-HTTP_SERVICE_DEFINE(http_service, NULL, &http_service_port, 3, 10, "NULL", (http_resource_detail *)&default_resource, &http_service_config);
+HTTP_SERVICE_DEFINE(http_service, NULL, &http_service_port, 3, 10, NULL, (http_resource_detail *)&default_resource, &http_service_config);
 
 namespace HttpService {
 char *headers[16] = {};

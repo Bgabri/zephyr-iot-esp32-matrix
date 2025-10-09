@@ -6,6 +6,7 @@
 
 
 void print_current_thread_info() {
+    #if CONFIG_THREAD_STACK_INFO
     struct k_thread *t = k_current_get();
     size_t unused = 0;
     size_t total = t->stack_info.size;
@@ -20,4 +21,5 @@ void print_current_thread_info() {
     int cpu = thread_stats.execution_cycles * 100 / cpu_stats.execution_cycles;
 
     printk("%s\tSTACK: unused %zu used %zu/%zu (%zu%%)\tCPU: %d%%\n", t->name, unused, used, total, (used * 100) / total, cpu);
+    #endif
 }

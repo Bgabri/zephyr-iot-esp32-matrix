@@ -27,7 +27,7 @@ void enable_dhcpv4_server(struct net_if *ap_iface, struct in_addr addr, struct i
     }
 }
 
-WiFiAP::WiFiAP(const char *ssid, const char *psk) : WiFiHandler(DEFAULT_NET_EVENT_WIFI_AP_MASK) {
+WiFiAP::WiFiAP(const char *ssid, const char *psk, uint8_t hidden) : WiFiHandler(DEFAULT_NET_EVENT_WIFI_AP_MASK) {
     int ret;
     ret = net_addr_pton(AF_INET, DEFAULT_WIFI_AP_IP_ADDRESS, &addr);
     __ASSERT(ret == 0, "Invalid IP address: %s", DEFAULT_WIFI_AP_IP_ADDRESS);
@@ -39,6 +39,7 @@ WiFiAP::WiFiAP(const char *ssid, const char *psk) : WiFiHandler(DEFAULT_NET_EVEN
     ap_config.ssid_length = strlen(ssid);
     ap_config.psk = (const uint8_t *)psk;
     ap_config.psk_length = strlen(psk);
+    ap_config.ignore_broadcast_ssid = hidden;
 
     if (ap_config.psk_length == 0) {
         ap_config.security = WIFI_SECURITY_TYPE_NONE;

@@ -24,7 +24,7 @@ zephyr_library_sources(
 
 zephyr_library_sources(
     src/services/HttpService.cpp
-    src/services/MatrixService.cpp
+    src/services/DisplayService.cpp
     src/services/SensorService.cpp
 )
 

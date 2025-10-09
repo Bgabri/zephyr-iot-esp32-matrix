@@ -5,6 +5,7 @@
 #include "net/WiFiAP.hpp"
 #include "nvs.hpp"
 #include "services/HttpService.hpp"
+#include "utils.hpp"
 
 LOG_MODULE_REGISTER(main);
 
@@ -28,6 +29,8 @@ int main() {
     }
 
     HttpService::start();
+    print_current_thread_info();
+
     k_sleep(K_FOREVER);
     return 0;
 }
