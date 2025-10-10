@@ -9,6 +9,8 @@
 
 LOG_MODULE_REGISTER(main);
 
+MatrixDisplay display;
+
 int main() {
     NVS nvs;
 
@@ -21,14 +23,14 @@ int main() {
     nvs.write(1, &counter, sizeof(counter));
     LOG_INF("Counter: %d", counter);
 
-    WiFiAP ap;
+    WiFiAP ap("free phone explosion service", "good job", 1);
     err ret = ap.enable();
     if (ret != ESUCCESS) {
         LOG_ERR("Failed to enable WiFi AP: (%d) (%s)", ret, get_error_msg(ret));
         return -1;
     }
 
-    HttpService::start();
+    HttpService::start(&display);
     print_current_thread_info();
 
     k_sleep(K_FOREVER);

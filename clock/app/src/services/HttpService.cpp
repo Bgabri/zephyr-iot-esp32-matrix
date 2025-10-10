@@ -7,6 +7,8 @@
 #include <zephyr/net/socket.h>
 
 #include "WiFiAP.hpp"
+#include "DisplayService.hpp"
+#include "SensorService.hpp"
 
 LOG_MODULE_REGISTER(http_service);
 
@@ -85,7 +87,9 @@ HTTP_SERVICE_DEFINE(http_service, NULL, &http_service_port, 3, 10, NULL, (http_r
 
 namespace HttpService {
 char *headers[16] = {};
-void start() {
+void start(MatrixDisplay *display) {
+    DisplayService::start(display);
+    SensorService::start();
     http_server_start();
 }
 };  // namespace HttpService
