@@ -29,6 +29,7 @@
 namespace HttpService {
 extern char *headers[16];
 void start(MatrixDisplay *display);
+void stop();
 };  // namespace HttpService
 
 #endif  // HTTP_SERVICE_HPP

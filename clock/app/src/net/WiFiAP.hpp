@@ -34,6 +34,8 @@ class WiFiAP : public WiFiHandler {
         ap_config = config;
     }
     err enable();
+
+    err disable();
 };
 
 #endif  // WIFI_AP_H
