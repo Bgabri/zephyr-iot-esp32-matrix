@@ -30,6 +30,44 @@ int aa(const struct device* dev) {
     return temp_c;
 }
 
+void qmi_task() {
+    QMI8658 qmi;
+
+    qmi.config_accel(ACC_RANGE_2G, ACC_ODR_1000Hz, LPF_MODE_0);
+    qmi.config_gyro(GYR_RANGE_256DPS, GYR_ODR_896_8Hz, LPF_MODE_3);
+
+    // qmi.config_ae(AE_ODR_4HZ, true);
+
+
+    float ax, ay, az = -2;
+    float gx, gy, gz = -2;
+
+    float qw, qx, qy, qz = -2;
+    float vx, vy, vz = -2;
+    while (1) {
+        if (qmi.read_acc(ax, ay, az)) {
+            LOG_INF("Accel: X=%.3f g, Y=%.3f g, Z=%.3f g", ax, ay, az);
+        }
+
+        if (qmi.read_gyro(gx, gy, gz)) {
+            LOG_INF("Gyro: X=%.3f dps, Y=%.3f dps, Z=%.3f dps", gx, gy, gz);
+        }
+        // if (qmi.read_quaternion(qw, qx, qy, qz)) {
+        //     LOG_INF("Quaternion: qw=%.3f, qx=%.3f, qy=%.3f, qz=%.3f", qw, qx, qy, qz);
+        // }
+        // if (qmi.read_velocity(vx, vy, vz)) {
+        //     LOG_INF("Velocity: vx=%.3f m/s, vy=%.3f m/s, vz=%.3f m/s", vx, vy, vz);
+        // }
+
+        
+        float temp;
+        if (qmi.read_temp(temp)) {
+            LOG_INF("Temperature: %.2f °C", temp);
+        }
+        k_msleep(100);
+    }
+}
+
 int main() {
     NVS nvs;
 
@@ -40,24 +78,7 @@ int main() {
     nvs.write(1, &counter, sizeof(counter));
     LOG_INF("Counter: %d", counter);
 
-    float gx = 0, gy = 0, gz = 0;
-
     qmi_task();
-
-    // if (!qmi_init()) {
-    //     LOG_ERR("QMI init failed");
-    //     return 0;
-    // }
-
-    // while (1) {
-    //     if (!read_gyro_xyz(gx, gy, gz)) {
-    //         LOG_ERR("Failed to read gyro");
-    //         return -1;
-    //     }
-    //     LOG_INF("Gyro X: %f, Y: %f, Z: %f", (double)gx, (double)gy, (double)gz);
-    //     k_msleep(200);
-    // }
-    // // LOG_ERR("Failed to read gyro");
 
     k_sleep(K_FOREVER);
     return 0;

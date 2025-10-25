@@ -53,6 +53,16 @@ enum GyroODR {
     GYR_ODR_28_025Hz
 };
 
+enum AeODR {
+    AE_ODR_1HZ,
+    AE_ODR_2HZ,
+    AE_ODR_4HZ,
+    AE_ODR_8HZ,
+    AE_ODR_16HZ,
+    AE_ODR_32HZ,
+    AE_ODR_64HZ,
+};
+
 enum LpfMode {
     LPF_MODE_0,
     LPF_MODE_1,
@@ -83,7 +93,7 @@ class QMI8658 {
     static constexpr uint8_t REG_CTRL3 = 0x04;
     // Reserved
     static constexpr uint8_t REG_CTRL5 = 0x06;
-    // Reserved
+    static constexpr uint8_t REG_CTRL6 = 0x08;
     static constexpr uint8_t REG_CTRL7 = 0x08;
     static constexpr uint8_t REG_CTRL8 = 0x09;
     static constexpr uint8_t REG_CTRL9 = 0x0A;
@@ -165,6 +175,8 @@ class QMI8658 {
 
     static constexpr uint8_t STATUS0_ACCEL_AVAIL = 0x01;
     static constexpr uint8_t STATUS0_GYRO_AVAIL = 0x02;
+    static constexpr uint8_t STATUS0_AE_AVAIL = 0x08;
+
     static constexpr uint8_t ACCEL_LPF_MASK = 0xF9;
     static constexpr uint8_t GYRO_LPF_MASK = 0x9F;
 
@@ -181,8 +193,12 @@ class QMI8658 {
     float accel_sensitivity;
     float gyro_sensitivity;
 
+    float quaternion_sensitivity = 16384.0f; // should be constant
+    float velocity_sensitivity = 1024.0f; // should be constant
+
     bool accel_enabled = false;
     bool gyro_enabled = false;
+    bool ae_enabled = false;
 
     bool reset(uint8_t attempts = 10);
     bool init();
@@ -192,7 +208,7 @@ class QMI8658 {
 
     bool write_register(uint8_t reg, const uint8_t* data, size_t length);
     bool write_register_val(uint8_t reg, uint8_t val);
-    bool write_register_nor(uint8_t reg, uint8_t norV, uint8_t orV);
+    bool write_register_mask(uint8_t reg, uint8_t norV, uint8_t orV);
 
     bool set_register_bit(uint8_t reg, uint8_t bit_pos);
     bool clr_register_bit(uint8_t reg, uint8_t bit_pos);
@@ -211,8 +227,21 @@ class QMI8658 {
     bool read_gyro(float& gx, float& gy, float& gz);
 
     bool read_temp(float& temp_c);
-};
 
-void qmi_task();
+    /**
+     * TODO: probably not how it works
+     */
+    bool config_ae(AeODR odr, bool motion_on_demand = false);
+    bool disable_ae();
+
+    bool read_quaternion(float& qw, float& qx, float& qy, float& qz);
+    bool read_velocity(float& vx, float& vy, float& vz);
+
+    // wom
+    // pedometer
+    // tap
+    // async/sync
+    // fifo
+};
 
 #endif  // QMI_HPP

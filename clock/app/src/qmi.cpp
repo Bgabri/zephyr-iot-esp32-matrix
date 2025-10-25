@@ -36,7 +36,7 @@ bool QMI8658::write_register_val(uint8_t reg, uint8_t val) {
     return write_register(reg, &val, 1);
 }
 
-bool QMI8658::write_register_nor(uint8_t reg, uint8_t norV, uint8_t orV) {
+bool QMI8658::write_register_mask(uint8_t reg, uint8_t norV, uint8_t orV) {
     uint8_t current;
     if (!read_register_val(reg, &current)) return false;
     current &= norV;
@@ -113,7 +113,7 @@ bool QMI8658::reset(uint8_t attempts) {
 }
 
 bool QMI8658::config_accel(AccelRange range, AccelODR odr, LpfMode lpf) {
-    if (!write_register_nor(QMI8658::REG_CTRL2, 0x8F, (range << 4))) {
+    if (!write_register_mask(QMI8658::REG_CTRL2, 0x8F, (range << 4))) {
         LOG_ERR("Failed to set accelerometer range");
         return false;
     }
@@ -133,12 +133,12 @@ bool QMI8658::config_accel(AccelRange range, AccelODR odr, LpfMode lpf) {
             break;
     }
 
-    if (!write_register_nor(QMI8658::REG_CTRL2, 0xF0, odr)) {
+    if (!write_register_mask(QMI8658::REG_CTRL2, 0xF0, odr)) {
         LOG_ERR("Failed to set accelerometer ODR");
         return false;
     }
     if (lpf != LPF_OFF) {
-        if (!write_register_nor(QMI8658::REG_CTRL5, QMI8658::ACCEL_LPF_MASK, lpf << 1)) {
+        if (!write_register_mask(QMI8658::REG_CTRL5, QMI8658::ACCEL_LPF_MASK, lpf << 1)) {
             LOG_ERR("Failed to set accelerometer LPF");
             return false;
         }
@@ -181,7 +181,7 @@ bool QMI8658::read_acc(float& ax, float& ay, float& az) {
 }
 
 bool QMI8658::config_gyro(GyroRange range, GyroODR odr, LpfMode lpf) {
-    if (!write_register_nor(QMI8658::REG_CTRL3, 0x8F, (range << 4))) {
+    if (!write_register_mask(QMI8658::REG_CTRL3, 0x8F, (range << 4))) {
         LOG_ERR("Failed to set gyroscope range");
         return false;
     }
@@ -210,12 +210,12 @@ bool QMI8658::config_gyro(GyroRange range, GyroODR odr, LpfMode lpf) {
             break;
     }
 
-    if (!write_register_nor(QMI8658::REG_CTRL3, 0xF0, odr)) {
+    if (!write_register_mask(QMI8658::REG_CTRL3, 0xF0, odr)) {
         LOG_ERR("Failed to set gyroscope ODR");
         return false;
     }
     if (lpf != LPF_OFF) {
-        if (!write_register_nor(QMI8658::REG_CTRL5, QMI8658::GYRO_LPF_MASK, lpf << 5)) {
+        if (!write_register_mask(QMI8658::REG_CTRL5, QMI8658::GYRO_LPF_MASK, lpf << 5)) {
             LOG_ERR("Failed to set gyroscope LPF");
             return false;
         }
@@ -288,27 +288,82 @@ bool QMI8658::read_temp(float& temp_c) {
     return true;
 }
 
-void qmi_task() {
-    QMI8658 qmi;
-
-    qmi.config_accel(ACC_RANGE_2G, ACC_ODR_1000Hz, LPF_MODE_0);
-    qmi.config_gyro(GYR_RANGE_256DPS, GYR_ODR_896_8Hz, LPF_MODE_3);
-
-    float ax, ay, az = -2;
-    float gx, gy, gz = -2;
-    while (1) {
-        if (qmi.read_acc(ax, ay, az)) {
-            LOG_INF("Accel: X=%.3f g, Y=%.3f g, Z=%.3f g", ax, ay, az);
-        }
-
-        if (qmi.read_gyro(gx, gy, gz)) {
-            LOG_INF("Gyro: X=%.3f dps, Y=%.3f dps, Z=%.3f dps", gx, gy, gz);
-        }
-
-        float temp;
-        if (qmi.read_temp(temp)) {
-            LOG_INF("Temperature: %.2f °C", temp);
-        }
-        k_msleep(100);
+bool QMI8658::config_ae(AeODR odr, bool motion_on_demand) {
+    if (!write_register_mask(QMI8658::REG_CTRL6, 0b11111000, odr)) {
+        LOG_ERR("Failed to set AE ODR");
+        return false;
     }
+
+    if (motion_on_demand) {
+        set_register_bit(QMI8658::REG_CTRL6, 7);
+    } else {
+        clr_register_bit(QMI8658::REG_CTRL6, 7);
+    }
+
+    if (!set_register_bit(QMI8658::REG_CTRL7, 3)) {
+        LOG_ERR("Failed to enable AE");
+        return false;
+    }
+    ae_enabled = true;
+
+    return true;
+}
+
+bool QMI8658::disable_ae() {
+    if (!clr_register_bit(QMI8658::REG_CTRL7, 3)) {
+        LOG_ERR("Failed to disable AE");
+        return false;
+    }
+    ae_enabled = false;
+    return true;
+}
+
+bool QMI8658::read_quaternion(float& qw, float& qx, float& qy, float& qz) {
+    if (!ae_enabled) return false;
+    uint8_t status0 = 0;
+    read_register_val(QMI8658::REG_STATUS0, &status0);
+
+    if ((status0 & QMI8658::STATUS0_AE_AVAIL) == 0) return false;
+
+    uint16_t data[4];
+    if (!read_register(QMI8658::REG_DQW_L, (uint8_t*)data, 8)) {
+        LOG_ERR("Failed to read quaternion data");
+        return false;
+    }
+
+    int16_t raw_qw = sys_le16_to_cpu(data[0]);
+    int16_t raw_qx = sys_le16_to_cpu(data[1]);
+    int16_t raw_qy = sys_le16_to_cpu(data[2]);
+    int16_t raw_qz = sys_le16_to_cpu(data[3]);
+
+    qw = static_cast<float>(raw_qw) / quaternion_sensitivity;
+    qx = static_cast<float>(raw_qx) / quaternion_sensitivity;
+    qy = static_cast<float>(raw_qy) / quaternion_sensitivity;
+    qz = static_cast<float>(raw_qz) / quaternion_sensitivity;
+
+    return true;
+}
+
+bool QMI8658::read_velocity(float& vx, float& vy, float& vz) {
+    if (!ae_enabled) return false;
+    uint8_t status0 = 0;
+    read_register_val(QMI8658::REG_STATUS0, &status0);
+
+    if ((status0 & QMI8658::STATUS0_AE_AVAIL) == 0) return false;
+
+    uint16_t data[3];
+    if (!read_register(QMI8658::REG_DQX_L, (uint8_t*)data, 6)) {
+        LOG_ERR("Failed to read velocity data");
+        return false;
+    }
+
+    int16_t raw_vx = sys_le16_to_cpu(data[0]);
+    int16_t raw_vy = sys_le16_to_cpu(data[1]);
+    int16_t raw_vz = sys_le16_to_cpu(data[2]);
+
+    vx = static_cast<float>(raw_vx) / velocity_sensitivity;
+    vy = static_cast<float>(raw_vy) / velocity_sensitivity;
+    vz = static_cast<float>(raw_vz) / velocity_sensitivity;
+
+    return true;
 }
