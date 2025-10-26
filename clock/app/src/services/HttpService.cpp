@@ -98,8 +98,10 @@ void stop() {
 }
 };  // namespace HttpService
 
+static char err_str[2048];
 void http_server_handle_error(err e, http_response_ctx* response_ctx) {
-    response_ctx->body = (uint8_t*)get_error_msg(e);
+    snprintk(err_str, 2048, "(%d), %s", e, get_error_msg(e));
+    response_ctx->body = (uint8_t*)err_str;
     response_ctx->body_len = strlen((char*)response_ctx->body);
 
     if (e < 0) e = -e;

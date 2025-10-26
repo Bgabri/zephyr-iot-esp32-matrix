@@ -12,7 +12,6 @@
 
 LOG_MODULE_REGISTER(main);
 
-
 int main() {
     NVS nvs;
     int counter;
@@ -29,6 +28,6 @@ int main() {
     // HttpService::start(display);
     DisplayView display;
     HttpService::start(&display);
-    k_sleep(K_FOREVER);
+    while (1) k_sleep(K_FOREVER);
     return 0;
 }

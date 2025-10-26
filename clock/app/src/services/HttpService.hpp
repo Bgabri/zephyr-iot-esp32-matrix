@@ -1,8 +1,8 @@
 #ifndef HTTP_SERVICE_HPP
 #define HTTP_SERVICE_HPP
-#include "DisplayView.hpp"
 #include <zephyr/net/http/service.h>
 
+#include "DisplayView.hpp"
 
 #define MAX_HTTP_RESPONSE_HEADERS_LEN 8
 

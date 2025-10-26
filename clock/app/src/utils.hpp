@@ -1,5 +1,6 @@
 #ifndef UTILS_HPP
 #define UTILS_HPP
+#include <stddef.h>
 
 #define __PACKED __attribute__((__packed__))
 
@@ -58,5 +59,14 @@ class Null {
 };
 
 void print_current_thread_info();
+
+/**
+ * Finds the value of a query parameter in a URL.
+ * @param url The full URL containing query parameters.
+ * @param key The key of the query parameter to retrieve.
+ * @param len of the value.
+ * @return value, or NULL if not found.
+ */
+const char* get_query_param(const char* url, const char* key, size_t* len);
 
 #endif  // UTILS_HPP
