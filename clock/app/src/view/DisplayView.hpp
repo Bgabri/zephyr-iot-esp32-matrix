@@ -14,11 +14,14 @@ class DisplayView {
     DisplayView() : display(), nvs() {};
 
     err isOff(bool &off);
-    err get_size(uint32_t& width, uint32_t& height);
-    err set_pixel(uint32_t x, uint32_t y, pixel_24 color);
-    err get_pixel(uint32_t x, uint32_t y, pixel_24& color);
+    err toggleOff(bool off);
+
+    err get_size(int32_t& width, int32_t& height);
+    err set_pixel(int32_t x, int32_t y, pixel_24 color);
+    err get_pixel(int32_t x, int32_t y, pixel_24& color);
 
     err get_buffer(uint32_t* buf);
+    err set_buffer(uint32_t* buf, size_t buf_len);
 };
 
 #endif  // DISPLAY_VIEW_HPP

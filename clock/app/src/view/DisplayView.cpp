@@ -104,7 +104,38 @@ void draw_image(MatrixDisplay& display, const Assets::Image& img) {
 
 err DisplayView::isOff(bool& off) {
     if (!display.available()) return ENODEV;
-    display.isOff();
+    off = display.isOff();
+    return ESUCCESS;
+}
+err DisplayView::toggleOff(bool off) {
+    if (!display.available()) return ENODEV;
+    if (off == 1) display.blank();
+    if (off == 0) display.draw();
+    return ESUCCESS;
+}
+
+err DisplayView::get_size(int32_t& width, int32_t& height) {
+    if (!display.available()) return ENODEV;
+    width = display.width;
+    height = display.height;
+    return ESUCCESS;
+}
+
+err DisplayView::set_pixel(int32_t x, int32_t y, pixel_24 color) {
+    if (!display.available()) return ENODEV;
+    if (x < 0 || y < 0) return EINVAL;
+    if (x >= display.width || y >= display.height) return EINVAL;
+    display.setPixel(x, y, color);
+    if (display.isOff()) return ESUCCESS;
+    display.draw();
+    return ESUCCESS;
+}
+
+err DisplayView::get_pixel(int32_t x, int32_t y, pixel_24& color) {
+    if (!display.available()) return ENODEV;
+    if (x < 0 || y < 0) return EINVAL;
+    if (x >= display.width || y >= display.height) return EINVAL;
+    color = display.getPixel(x, y);
     return ESUCCESS;
 }
 
@@ -114,23 +145,11 @@ err DisplayView::get_buffer(uint32_t* buf) {
     return ESUCCESS;
 }
 
-err DisplayView::set_pixel(uint32_t x, uint32_t y, pixel_24 color) {
+err DisplayView::set_buffer(uint32_t* buf, size_t buf_len) {
     if (!display.available()) return ENODEV;
-    if (x >= display.width || y >= display.height) return EINVAL;
-    display.setPixel(x, y, color);
-    return ESUCCESS;
-}
-
-err DisplayView::get_pixel(uint32_t x, uint32_t y, pixel_24& color) {
-    if (!display.available()) return ENODEV;
-    if (x >= display.width || y >= display.height) return EINVAL;
-    color = display.getPixel(x, y);
-    return ESUCCESS;
-}
-
-err DisplayView::get_size(uint32_t& width, uint32_t& height) {
-    if (!display.available()) return ENODEV;
-    width = display.width;
-    height = display.height;
+    if (buf_len != display.height * display.width) return EINVAL;
+    display.setBuffer((pixel_32*)buf, display.width, display.height);
+    if (display.isOff()) return ESUCCESS;
+    display.draw();
     return ESUCCESS;
 }
