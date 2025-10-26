@@ -9,6 +9,7 @@ zephyr_library_include_directories(
     src
     src/net
     src/services
+    src/view
 )
 
 zephyr_library_sources(
@@ -17,6 +18,11 @@ zephyr_library_sources(
     src/nvs.cpp
     src/utils.cpp
     src/qmi.cpp
+)
+
+zephyr_library_sources(
+    src/view/DisplayView.cpp
+    src/view/SensorView.cpp
 )
 
 zephyr_library_sources(

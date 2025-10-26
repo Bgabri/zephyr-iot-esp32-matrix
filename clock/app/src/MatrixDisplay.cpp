@@ -10,10 +10,11 @@
 
 LOG_MODULE_REGISTER(MatrixDisplay);
 
-MatrixDisplay::MatrixDisplay(const struct device *dev) {
+MatrixDisplay::MatrixDisplay(const struct device* dev) {
     if (dev == NULL) dev = DEVICE_DT_GET(DT_CHOSEN(zephyr_display));
     if (!device_is_ready(dev)) {
         LOG_ERR("Display is not ready");
+        device = nullptr;
         return;
     }
     device = dev;
@@ -22,8 +23,7 @@ MatrixDisplay::MatrixDisplay(const struct device *dev) {
 
     if (capabilities.current_pixel_format != PIXEL_FORMAT_RGB_888) {
         if (display_set_pixel_format(device, PIXEL_FORMAT_RGB_888) != 0) {
-            LOG_ERR("Unsupported display pixel format");
-            return;
+            LOG_WRN("Unsupported display pixel format (RGB_888)");
         }
     }
 
@@ -50,10 +50,10 @@ pixel_24 MatrixDisplay::getPixel(uint16_t x, uint16_t y) {
     if (x >= width) return PIXEL_24_BLACK;
     if (y >= height) return PIXEL_24_BLACK;
 
-    return buffer[y * width + x];
+    return temp_buffer[y * width + x];
 }
 
-void MatrixDisplay::drawBuffer(const pixel_32 *buf, uint16_t width, uint16_t height) {
+void MatrixDisplay::setBuffer(const pixel_32* buf, uint16_t width, uint16_t height) {
     // TODO: misnomer
     if (width < this->width) width = this->width;
     if (height < this->height) height = height;
@@ -68,6 +68,10 @@ void MatrixDisplay::drawBuffer(const pixel_32 *buf, uint16_t width, uint16_t hei
     }
 }
 
+void MatrixDisplay::getBuffer(pixel_24* buf) {
+    memcpy(buf, temp_buffer, width * height * sizeof(pixel_24));
+}
+
 /**
  * @brief Divide two uint8_t values, rounding to nearest integer
  * @param v Value to be divided
@@ -79,11 +83,10 @@ uint8_t div_u8(uint8_t v, uint8_t d) {
     return (uint8_t)((float)v / (float)d + 0.5f);
 }
 void MatrixDisplay::draw() {
-
     for (uint16_t i = 0; i < width * height; i++) {
-        temp_buffer[i].r = div_u8(buffer[i].r, 256-brightness);
-        temp_buffer[i].g = div_u8(buffer[i].g, 256-brightness);
-        temp_buffer[i].b = div_u8(buffer[i].b, 256-brightness);
+        temp_buffer[i].r = div_u8(buffer[i].r, 256 - brightness);
+        temp_buffer[i].g = div_u8(buffer[i].g, 256 - brightness);
+        temp_buffer[i].b = div_u8(buffer[i].b, 256 - brightness);
     }
 
     display_write(device, 0, 0, &bufferDescriptor, temp_buffer);
@@ -102,4 +105,8 @@ void MatrixDisplay::printInfo() {
     printk("\theight: %d\n", height);
     printk("\tpixel format: %08x\n", capabilities.current_pixel_format);
     printk("\tscreen info: %08x\n", capabilities.screen_info);
+}
+
+bool MatrixDisplay::available() {
+    return device != nullptr;
 }

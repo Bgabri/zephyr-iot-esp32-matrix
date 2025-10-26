@@ -24,7 +24,7 @@ typedef struct __PACKED {
 
 class MatrixDisplay {
    private:
-    const struct device *device;
+    const struct device* device;
     struct display_capabilities capabilities;
     pixel_24 buffer[MAX_MATRIX_DISPLAY_BUFFER_SIZE] = {0};
     pixel_24 temp_buffer[MAX_MATRIX_DISPLAY_BUFFER_SIZE];
@@ -36,12 +36,15 @@ class MatrixDisplay {
     uint8_t brightness = 255;
     uint16_t width;
     uint16_t height;
-    MatrixDisplay(const struct device *dev = nullptr);
+    MatrixDisplay(const struct device* dev = nullptr);
     ~MatrixDisplay() = default;
     void setPixel(uint16_t x, uint16_t y, pixel_24 color);
     pixel_24 getPixel(uint16_t x, uint16_t y);
 
-    void drawBuffer(const pixel_32 *buf, uint16_t width, uint16_t height);
+    void setBuffer(const pixel_32* buf, uint16_t width, uint16_t height);
+
+    void getBuffer(pixel_24* buf);
+
     void draw();
 
     /**
@@ -49,6 +52,8 @@ class MatrixDisplay {
      */
     void blank();
     void printInfo();
+
+    bool available();
 };
 
 #endif  // MATRIX_DISPLAY_H

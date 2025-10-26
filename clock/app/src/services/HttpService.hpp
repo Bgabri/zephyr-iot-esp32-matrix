@@ -1,6 +1,6 @@
 #ifndef HTTP_SERVICE_HPP
 #define HTTP_SERVICE_HPP
-#include "MatrixDisplay.hpp"
+#include "DisplayView.hpp"
 
 #define MAX_HTTP_RESPONSE_HEADERS_LEN 8
 
@@ -28,7 +28,7 @@
 
 namespace HttpService {
 extern char *headers[16];
-void start(MatrixDisplay *display);
+void start(DisplayView *display);
 void stop();
 };  // namespace HttpService
 

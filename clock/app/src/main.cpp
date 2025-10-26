@@ -2,7 +2,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
-#include "Assets.hpp"
+#include "DisplayView.hpp"
 #include "HttpService.hpp"
 #include "MatrixDisplay.hpp"
 #include "WiFiAP.hpp"
@@ -12,7 +12,6 @@
 
 LOG_MODULE_REGISTER(main);
 
-MatrixDisplay display;
 
 int main() {
     NVS nvs;
@@ -27,18 +26,10 @@ int main() {
     WiFiAP ap("free phone explosion service", "good job");
     ap.enable();
 
+    // DisplayView* display = DisplayView::getInstance();
+    // HttpService::start(display);
+    DisplayView display;
     HttpService::start(&display);
-    k_sleep(K_SECONDS(20));
-
-    LOG_INF("Stopping HTTP server");
-    HttpService::stop();
-
-    ap.disable();
-
-    ap.enable();
-
-    HttpService::start(&display);
-
     k_sleep(K_FOREVER);
     return 0;
 }

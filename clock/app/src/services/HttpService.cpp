@@ -87,7 +87,7 @@ HTTP_SERVICE_DEFINE(http_service, NULL, &http_service_port, 3, 10, NULL, (http_r
 
 namespace HttpService {
 char* headers[16] = {};
-void start(MatrixDisplay* display) {
+void start(DisplayView* display) {
     DisplayService::start(display);
     SensorService::start();
     http_server_start();

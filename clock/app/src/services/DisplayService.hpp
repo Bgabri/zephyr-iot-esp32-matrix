@@ -1,10 +1,10 @@
 #ifndef DISPLAY_SERVICE_HPP
 #define DISPLAY_SERVICE_HPP
-#include "MatrixDisplay.hpp"
+#include "DisplayView.hpp"
 
 namespace DisplayService {
-extern MatrixDisplay *display;
-void start(MatrixDisplay *display);
+extern DisplayView* displayView;
+void start(DisplayView* display);
 }  // namespace DisplayService
 
 #endif
