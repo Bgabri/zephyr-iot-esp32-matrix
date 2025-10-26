@@ -102,28 +102,34 @@ void draw_image(MatrixDisplay& display, const Assets::Image& img) {
     display.setBuffer((pixel_32*)img.data, img.width, img.height);
 }
 
-bool DisplayView::available() {
-    return display.available();
-}
-
-err DisplayView::get_buffer(pixel_24* buf) {
-    display.getBuffer(buf);
+err DisplayView::isOff(bool& off) {
+    if (!display.available()) return ENODEV;
+    display.isOff();
     return ESUCCESS;
 }
 
-err DisplayView::set_pixel(uint16_t x, uint16_t y, pixel_24 color) {
+err DisplayView::get_buffer(uint32_t* buf) {
+    if (!display.available()) return ENODEV;
+    display.getBuffer((pixel_32*)buf);
+    return ESUCCESS;
+}
+
+err DisplayView::set_pixel(uint32_t x, uint32_t y, pixel_24 color) {
+    if (!display.available()) return ENODEV;
     if (x >= display.width || y >= display.height) return EINVAL;
     display.setPixel(x, y, color);
     return ESUCCESS;
 }
 
-err DisplayView::get_pixel(uint16_t x, uint16_t y, pixel_24& color) {
+err DisplayView::get_pixel(uint32_t x, uint32_t y, pixel_24& color) {
+    if (!display.available()) return ENODEV;
     if (x >= display.width || y >= display.height) return EINVAL;
     color = display.getPixel(x, y);
     return ESUCCESS;
 }
 
-err DisplayView::get_size(uint16_t& width, uint16_t& height) {
+err DisplayView::get_size(uint32_t& width, uint32_t& height) {
+    if (!display.available()) return ENODEV;
     width = display.width;
     height = display.height;
     return ESUCCESS;

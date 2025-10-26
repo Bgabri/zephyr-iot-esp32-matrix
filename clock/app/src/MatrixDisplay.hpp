@@ -27,10 +27,10 @@ class MatrixDisplay {
     const struct device* device;
     struct display_capabilities capabilities;
     pixel_24 buffer[MAX_MATRIX_DISPLAY_BUFFER_SIZE] = {0};
-    pixel_24 temp_buffer[MAX_MATRIX_DISPLAY_BUFFER_SIZE];
+    pixel_24 temp_buffer[MAX_MATRIX_DISPLAY_BUFFER_SIZE] = {0};
     struct display_buffer_descriptor bufferDescriptor;
 
-    bool blanked;
+    bool blanked = true;
 
    public:
     uint8_t brightness = 255;
@@ -43,7 +43,7 @@ class MatrixDisplay {
 
     void setBuffer(const pixel_32* buf, uint16_t width, uint16_t height);
 
-    void getBuffer(pixel_24* buf);
+    void getBuffer(pixel_32* buf);
 
     void draw();
 
@@ -54,6 +54,7 @@ class MatrixDisplay {
     void printInfo();
 
     bool available();
+    bool isOff();
 };
 
 #endif  // MATRIX_DISPLAY_H

@@ -71,7 +71,7 @@ type Error = {
 >   w: Int
 >   h: Int
 >   off: Bool 
->   buffer: Array[Color]
+>   buffer: Array[UInt32]
 > }
 >  ```
 > ```
@@ -84,7 +84,7 @@ type Error = {
 > ```
 > {
 >   off?: Bool 
->   buffer?: Array[Color]
+>   buffer?: Array[UInt32]
 > }
 >  ```
 > Response:

@@ -15,7 +15,6 @@ LOG_MODULE_REGISTER(main);
 
 int main() {
     NVS nvs;
-
     int counter;
     int s = nvs.read(1, &counter, sizeof(counter));
     if (s < 0) counter = 0;

@@ -26,7 +26,7 @@ struct http_resource_detail_static index_resource_detail = {
         .content_encoding = "gzip",
     },
     .static_data = (const uint8_t*)main_page,
-    .static_data_len = sizeof(main_page) - 1,
+    .static_data_len = sizeof(main_page),
 };
 
 HTTP_RESOURCE_DEFINE(index_resource, http_service, "/", &index_resource_detail);
@@ -41,13 +41,13 @@ int default_handler(struct http_client_ctx* client, enum http_data_status status
     response_ctx->body_len = sizeof(response_404);
     response_ctx->final_chunk = true;
 
-    SET_HTTP_HEADER(response_ctx, 0, "Content-Encoding", "gzip");
+    SET_HTTP_GZIP_HEADER(response_ctx);
     return 0;
 }
 
 struct http_resource_detail_dynamic default_resource = {
     .common = {
-        .bitmask_of_supported_http_methods = BIT(HTTP_GET),  // all methods
+        .bitmask_of_supported_http_methods = -1U,
         .type = HTTP_RESOURCE_TYPE_DYNAMIC,
     },
     .cb = default_handler,
@@ -96,5 +96,62 @@ void start(DisplayView* display) {
 void stop() {
     http_server_stop();
 }
-
 };  // namespace HttpService
+
+void http_server_handle_error(err e, http_response_ctx* response_ctx) {
+    response_ctx->body = (uint8_t*)get_error_msg(e);
+    response_ctx->body_len = strlen((char*)response_ctx->body);
+
+    if (e < 0) e = -e;
+    switch (e) {
+        case ENODEV:
+        case ENXIO:
+            response_ctx->status = HTTP_503_SERVICE_UNAVAILABLE;
+            break;
+        case EINVAL:
+            response_ctx->status = HTTP_400_BAD_REQUEST;
+            break;
+        default:
+            response_ctx->status = HTTP_500_INTERNAL_SERVER_ERROR;
+    }
+}
+
+const char* data_status_str(enum http_data_status status) {
+    switch (status) {
+        case HTTP_SERVER_DATA_ABORTED:
+            return "ABORTED";
+        case HTTP_SERVER_DATA_MORE:
+            return "MORE";
+        case HTTP_SERVER_DATA_FINAL:
+            return "FINAL";
+    }
+    return "UNKNOWN";
+}
+
+DYNAMIC_HTTP_HANDLER(test, "/test", -1U) {
+    LOG_INF("/test client ctx: ");
+    printk("\tMethod: (%d) %s\n", client->method, http_method_str(client->method));
+    printk("\tURL: %s\n", client->url_buffer);
+    if (client->content_len > 0) {
+        printk("\tContent-Type: %s\n", client->content_type);
+    }
+
+    LOG_INF("/test request ctx: ");
+    printk("\tStatus: (%d) %s\n", status, data_status_str(status));
+    if (request_ctx->data_len > 0) {
+        printk("\tData: %s\n", request_ctx->data);
+    }
+    if (request_ctx->header_count > 0) {
+        printk("\tHeaders:\n");
+    }
+    for (size_t i = 0; i < request_ctx->header_count; i++) {
+        printk("\t\t%s: %s\n", request_ctx->headers[i].name, request_ctx->headers[i].value);
+    }
+
+    if (status != HTTP_SERVER_DATA_FINAL) return 0;
+
+    response_ctx->status = HTTP_200_OK;
+    response_ctx->final_chunk = true;
+
+    return 0;
+}
