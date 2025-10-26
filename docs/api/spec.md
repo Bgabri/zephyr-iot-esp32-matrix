@@ -70,8 +70,9 @@ type Error = {
 > {
 >   w: Int
 >   h: Int
->   off: Bool 
->   buffer: Array[UInt32]
+>   brightness: Int
+>   blank: Bool 
+>   buffer: Array[Int]
 > }
 >  ```
 > ```
@@ -83,8 +84,9 @@ type Error = {
 `PUT` Request:
 > ```
 > {
->   off?: Bool 
->   buffer?: Array[UInt32]
+>   blank?: Bool 
+>   brightness?: Int
+>   buffer?: Array[Int]
 > }
 >  ```
 > Response:
@@ -95,24 +97,39 @@ type Error = {
 > 503: Display unavailable
 > ```
 
+### /display/blank
+`PUT` Request:
+> Response:
+> ```
+> 200: Success
+> 400: Bad req
+> 500: Internal err
+> 503: Display unavailable
+> ```
 
+
+### /display/clear
+`PUT` Request:
+> Response:
+> ```
+> 200: Success
+> 400: Bad req
+> 500: Internal err
+> 503: Display unavailable
+> ```
 
 ### /display/pixel
+
+Query Parameters
+> `x`: `Int` \
+> `y`: `Int`
+>
+
 `GET` Request:
-> ```
-> {
->     x: Int,
->     y: Int
-> }
-> ```
 > Response
 > ```
 > 200
-> {
->     x: Int
->     y: Int
->     c: Color
-> }
+>   Color
 > ```
 > ```
 > 400: Bad req
@@ -121,11 +138,7 @@ type Error = {
 > ```
 `PUT` Request: 
 > ```
-> {
->     x: Int
->     y: Int
->     c: Color
-> }
+> Color
 > ```
 > Response
 > ```
