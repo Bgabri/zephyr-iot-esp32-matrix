@@ -19,6 +19,12 @@ const uint8_t response_404[] = {
 const uint8_t main_page[] = {
 #include "index.html.gz.inc"
 };
+const uint8_t style_css[] = {
+#include "style.css.gz.inc"
+};
+const uint8_t script_js[] = {
+#include "script.js.gz.inc"
+};
 
 struct http_resource_detail_static index_resource_detail = {
     .common = {
@@ -30,6 +36,28 @@ struct http_resource_detail_static index_resource_detail = {
 };
 
 HTTP_RESOURCE_DEFINE(index_resource, http_service, "/", &index_resource_detail);
+
+struct http_resource_detail_static style_resource_detail = {
+    .common = {
+        .bitmask_of_supported_http_methods = BIT(HTTP_GET),
+        .content_encoding = "gzip",
+        .content_type = "text/css",
+    },
+    .static_data = (const uint8_t*)style_css,
+    .static_data_len = sizeof(style_css),
+};
+HTTP_RESOURCE_DEFINE(style_resource, http_service, "/style.css", &style_resource_detail);
+
+struct http_resource_detail_static script_resource_detail = {
+    .common = {
+        .bitmask_of_supported_http_methods = BIT(HTTP_GET),
+        .content_encoding = "gzip",
+        .content_type = "text/js",
+    },
+    .static_data = (const uint8_t*)script_js,
+    .static_data_len = sizeof(script_js),
+};
+HTTP_RESOURCE_DEFINE(script_resource, http_service, "/script.js", &script_resource_detail);
 
 int default_handler(struct http_client_ctx* client, enum http_data_status status,
                     const struct http_request_ctx* request_ctx,

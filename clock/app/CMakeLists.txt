@@ -39,7 +39,7 @@ zephyr_library_sources(
 include(embed_png.cmake)
 include(embed_web.cmake)
 embed_png(resources/assets Assets)
-embed_web_resources(resources/web 404.html index.html)
+embed_web_resources(resources/web 404.html index.html style.css script.js)
 
 zephyr_linker_sources(SECTIONS src/sections-rom.ld)
 zephyr_linker_section(NAME http_resource_desc_http_service KVMA RAM_REGION GROUP RODATA_REGION)
