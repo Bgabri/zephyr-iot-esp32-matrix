@@ -99,7 +99,28 @@ void color_wheel(MatrixDisplay& display) {
 }
 
 void draw_image(MatrixDisplay& display, const Assets::Image& img) {
-    display.setBuffer((pixel_32*)img.data, img.width, img.height);
+    display.setBuffer((pixel_32*)img.data);
+}
+
+#define NVS_ID_MATRIX_BRIGHTNESS 0x00A1
+#define NVS_ID_MATRIX_BUFFER 0x00A2
+#define NVS_ID_MATRIX_BLANK 0x00A3
+
+DisplayView::DisplayView() : display(), nvs() {
+    // TODO: OPTIMISE:
+    pixel_32 temp_buf[MAX_MATRIX_DISPLAY_BUFFER_SIZE] = {0};
+
+    display.getBuffer(temp_buf);
+    nvs.init(NVS_ID_MATRIX_BUFFER, temp_buf, temp_buf, sizeof(temp_buf));
+    display.setBuffer(temp_buf);
+
+    nvs.init(NVS_ID_MATRIX_BRIGHTNESS, &display.brightness, &display.brightness, 1);
+
+    bool blanked = display.isBlanked();
+    nvs.init(NVS_ID_MATRIX_BLANK, &blanked, &blanked, 1);
+
+    if (blanked) display.blank();
+    else display.unblank();
 }
 
 err DisplayView::isBlanked(bool& blank) {
@@ -111,6 +132,8 @@ err DisplayView::toggleBlank(bool blank) {
     if (!display.available()) return -ENODEV;
     if (blank == 1) display.blank();
     if (blank == 0) display.unblank();
+    blank = display.isBlanked();
+    nvs.write(NVS_ID_MATRIX_BLANK, &blank, 1);
     return ESUCCESS;
 }
 
@@ -125,6 +148,7 @@ err DisplayView::set_brightness(int32_t brightness) {
     if (brightness < 0 || brightness > 255) return -EINVAL;
     display.brightness = brightness;
     display.draw();
+    nvs.write(NVS_ID_MATRIX_BRIGHTNESS, &display.brightness, 1);
     return ESUCCESS;
 }
 
@@ -141,6 +165,13 @@ err DisplayView::set_pixel(int32_t x, int32_t y, pixel_24 color) {
     if (x >= display.width || y >= display.height) return -EINVAL;
     display.setPixel(x, y, color);
     display.draw();
+
+    pixel_32 temp_buf[MAX_MATRIX_DISPLAY_BUFFER_SIZE] = {0};
+
+    display.getBuffer(temp_buf);
+    nvs.write(NVS_ID_MATRIX_BUFFER, temp_buf, sizeof(temp_buf));
+    display.setBuffer(temp_buf);
+
     return ESUCCESS;
 }
 
@@ -161,8 +192,10 @@ err DisplayView::get_buffer(uint32_t* buf) {
 err DisplayView::set_buffer(uint32_t* buf, size_t buf_len) {
     if (!display.available()) return -ENODEV;
     if (buf_len != display.height * display.width) return -EINVAL;
-    display.setBuffer((pixel_32*)buf, display.width, display.height);
+    display.setBuffer((pixel_32*)buf);
     display.draw();
+
+    nvs.write(NVS_ID_MATRIX_BUFFER, buf, buf_len);
     return ESUCCESS;
 }
 

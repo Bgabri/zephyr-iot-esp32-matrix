@@ -47,6 +47,11 @@ NVS::NVS(struct device* dev, off_t offset, uint16_t sectors) {
     LOG_DBG("NVS mounted on %s, offset 0x%08lx, sector size %u, sector count %u",
             fs.flash_device->name, fs.offset, fs.sector_size, fs.sector_count);
 }
+ssize_t NVS::init(uint16_t id, void* data, void* def, size_t len) {
+    ssize_t n = read(id, data, len);
+    if (n < 0) write(id, def, len);
+    return read(id, data, len);
+}
 
 ssize_t NVS::read(u_int16_t id, void* data, size_t len) {
     return nvs_read(&fs, id, data, len);

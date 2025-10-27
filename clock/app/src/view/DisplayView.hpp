@@ -11,7 +11,7 @@ class DisplayView {
     NVS nvs;
 
    public:
-    DisplayView() : display(), nvs() {};
+    DisplayView();
 
     err isBlanked(bool& blank);
     err toggleBlank(bool blank);

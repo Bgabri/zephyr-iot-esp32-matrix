@@ -41,7 +41,7 @@ class MatrixDisplay {
     void setPixel(uint16_t x, uint16_t y, pixel_24 color);
     pixel_24 getPixel(uint16_t x, uint16_t y);
 
-    void setBuffer(const pixel_32* buf, uint16_t width, uint16_t height);
+    void setBuffer(const pixel_32* buf);
 
     void getBuffer(pixel_32* buf);
     void clearBuffer();

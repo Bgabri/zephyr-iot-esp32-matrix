@@ -17,9 +17,10 @@ class NVS {
     struct nvs_fs fs = {};
 
    public:
-    NVS(struct device *dev = NULL, off_t offset = -1, uint16_t sectors = 3);
+    NVS(struct device* dev = NULL, off_t offset = -1, uint16_t sectors = 3);
     ~NVS() = default;
 
+    ssize_t init(uint16_t id, void* data, void* def, size_t len);
     ssize_t read(uint16_t id, void* data, size_t len);
     ssize_t read_hist(uint16_t id, void* data, size_t len, uint16_t cnt);
     ssize_t write(uint16_t id, const void* data, size_t len);

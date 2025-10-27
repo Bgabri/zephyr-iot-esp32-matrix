@@ -53,10 +53,8 @@ pixel_24 MatrixDisplay::getPixel(uint16_t x, uint16_t y) {
     return buffer[y * width + x];
 }
 
-void MatrixDisplay::setBuffer(const pixel_32* buf, uint16_t width, uint16_t height) {
-    if (width < this->width) width = this->width;
-    if (height < this->height) height = height;
-
+void MatrixDisplay::setBuffer(const pixel_32* buf) {
+    // TODO: width/height guards
     for (uint16_t y = 0; y < height; y++) {
         for (uint16_t x = 0; x < width; x++) {
             buffer[y * width + x].r = buf[y * width + x].r;
@@ -67,6 +65,7 @@ void MatrixDisplay::setBuffer(const pixel_32* buf, uint16_t width, uint16_t heig
 }
 
 void MatrixDisplay::getBuffer(pixel_32* buf) {
+    // TODO: width/height guards
     for (uint16_t y = 0; y < height; y++) {
         for (uint16_t x = 0; x < width; x++) {
             buf[y * width + x].r = buffer[y * width + x].r;
