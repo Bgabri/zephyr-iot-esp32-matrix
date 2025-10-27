@@ -19,7 +19,9 @@ size_t data_len = 0;
 typedef struct {
     int32_t w;
     int32_t h;
-    bool off;
+    bool blank;
+    int32_t brightness;
+
     uint32_t buffer[MAX_MATRIX_DISPLAY_BUFFER_SIZE];
     size_t buffer_len;
 } display_info_json;
@@ -27,7 +29,8 @@ typedef struct {
 struct json_obj_descr display_info_descr[] = {
     JSON_OBJ_DESCR_PRIM(display_info_json, w, JSON_TOK_NUMBER),
     JSON_OBJ_DESCR_PRIM(display_info_json, h, JSON_TOK_NUMBER),
-    JSON_OBJ_DESCR_PRIM(display_info_json, off, JSON_TOK_TRUE),
+    JSON_OBJ_DESCR_PRIM(display_info_json, blank, JSON_TOK_TRUE),
+    JSON_OBJ_DESCR_PRIM(display_info_json, brightness, JSON_TOK_NUMBER),
     JSON_OBJ_DESCR_ARRAY(display_info_json, buffer, MAX_MATRIX_DISPLAY_BUFFER_SIZE, buffer_len, JSON_TOK_UINT),
 };
 
@@ -37,7 +40,7 @@ DYNAMIC_HTTP_HANDLER(display, "/display", BIT(HTTP_GET) | BIT(HTTP_PUT)) {
     if (status != HTTP_SERVER_DATA_FINAL) return 0;
     data_len = 0;
 
-    display_info_json info = {-1, -1, (bool)-1};
+    display_info_json info = {-1, -1, (bool)-1, -256};
     err ret;
     response_ctx->status = HTTP_200_OK;
     response_ctx->final_chunk = true;
@@ -48,7 +51,8 @@ DYNAMIC_HTTP_HANDLER(display, "/display", BIT(HTTP_GET) | BIT(HTTP_PUT)) {
 http_get:
     HTTP_SERVICE_HANDLE_ERROR(displayView->get_size(info.w, info.h));
     HTTP_SERVICE_HANDLE_ERROR(displayView->get_buffer(info.buffer));
-    HTTP_SERVICE_HANDLE_ERROR(displayView->isOff(info.off));
+    HTTP_SERVICE_HANDLE_ERROR(displayView->isBlanked(info.blank));
+    HTTP_SERVICE_HANDLE_ERROR(displayView->get_brightness(info.brightness));
     info.buffer_len = info.w * info.h;
 
     ret = json_obj_encode_buf(display_info_descr, ARRAY_SIZE(display_info_descr), &info, json_str, sizeof(json_str));
@@ -63,9 +67,14 @@ http_put:
     ret = json_obj_parse((char*)data, strlen((char*)data), display_info_descr, ARRAY_SIZE(display_info_descr), &info);
     HTTP_SERVICE_HANDLE_ERROR(ret);
 
-    HTTP_SERVICE_HANDLE_ERROR(displayView->toggleOff(info.off));
-    HTTP_SERVICE_HANDLE_ERROR(displayView->set_buffer(info.buffer, info.buffer_len));
-
+    HTTP_SERVICE_HANDLE_ERROR(displayView->toggleBlank(info.blank));
+    if (info.brightness != -256) {
+        // TODO: better method to check for non set values
+        HTTP_SERVICE_HANDLE_ERROR(displayView->set_brightness(info.brightness));
+    }
+    if (info.buffer_len > 0) {
+        HTTP_SERVICE_HANDLE_ERROR(displayView->set_buffer(info.buffer, info.buffer_len));
+    }
     return 0;
 }
 
@@ -105,7 +114,7 @@ DYNAMIC_HTTP_HANDLER(display_pixel, "/display/pixel", BIT(HTTP_GET) | BIT(HTTP_P
         http_server_handle_error(EINVAL, response_ctx);
         return 0;
     }
-    
+
     int x = atoi(x_str);
     int y = atoi(y_str);
 
@@ -126,6 +135,33 @@ http_put:
     ret = json_obj_parse((char*)request_ctx->data, request_ctx->data_len, pixel_24_descr, ARRAY_SIZE(pixel_24_descr), &pxl);
     HTTP_SERVICE_HANDLE_ERROR(ret);
     HTTP_SERVICE_HANDLE_ERROR(displayView->set_pixel(x, y, pxl));
+    return 0;
+}
+
+DYNAMIC_HTTP_HANDLER(display_blank, "/display/blank", BIT(HTTP_PUT)) {
+    if (status != HTTP_SERVER_DATA_FINAL) return 0;
+    response_ctx->status = HTTP_200_OK;
+    response_ctx->final_chunk = true;
+
+    HTTP_SERVICE_HANDLE_ERROR(displayView->toggleBlank(true));
+    return 0;
+}
+
+DYNAMIC_HTTP_HANDLER(display_unblank, "/display/unblank", BIT(HTTP_PUT)) {
+    if (status != HTTP_SERVER_DATA_FINAL) return 0;
+    response_ctx->status = HTTP_200_OK;
+    response_ctx->final_chunk = true;
+
+    HTTP_SERVICE_HANDLE_ERROR(displayView->toggleBlank(false));
+    return 0;
+}
+
+DYNAMIC_HTTP_HANDLER(display_reset, "/display/reset", BIT(HTTP_PUT)) {
+    if (status != HTTP_SERVER_DATA_FINAL) return 0;
+    response_ctx->status = HTTP_200_OK;
+    response_ctx->final_chunk = true;
+
+    HTTP_SERVICE_HANDLE_ERROR(displayView->reset());
     return 0;
 }
 

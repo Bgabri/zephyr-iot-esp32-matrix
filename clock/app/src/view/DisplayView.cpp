@@ -102,15 +102,29 @@ void draw_image(MatrixDisplay& display, const Assets::Image& img) {
     display.setBuffer((pixel_32*)img.data, img.width, img.height);
 }
 
-err DisplayView::isOff(bool& off) {
+err DisplayView::isBlanked(bool& blank) {
     if (!display.available()) return -ENODEV;
-    off = display.isOff();
+    blank = display.isBlanked();
     return ESUCCESS;
 }
-err DisplayView::toggleOff(bool off) {
+err DisplayView::toggleBlank(bool blank) {
     if (!display.available()) return -ENODEV;
-    if (off == 1) display.blank();
-    if (off == 0) display.draw();
+    if (blank == 1) display.blank();
+    if (blank == 0) display.unblank();
+    return ESUCCESS;
+}
+
+err DisplayView::get_brightness(int32_t& brightness) {
+    if (!display.available()) return -ENODEV;
+    brightness = display.brightness;
+    return ESUCCESS;
+}
+
+err DisplayView::set_brightness(int32_t brightness) {
+    if (!display.available()) return -ENODEV;
+    if (brightness < 0 || brightness > 255) return -EINVAL;
+    display.brightness = brightness;
+    display.draw();
     return ESUCCESS;
 }
 
@@ -126,7 +140,6 @@ err DisplayView::set_pixel(int32_t x, int32_t y, pixel_24 color) {
     if (x < 0 || y < 0) return -EINVAL;
     if (x >= display.width || y >= display.height) return -EINVAL;
     display.setPixel(x, y, color);
-    if (display.isOff()) return ESUCCESS;
     display.draw();
     return ESUCCESS;
 }
@@ -149,7 +162,14 @@ err DisplayView::set_buffer(uint32_t* buf, size_t buf_len) {
     if (!display.available()) return -ENODEV;
     if (buf_len != display.height * display.width) return -EINVAL;
     display.setBuffer((pixel_32*)buf, display.width, display.height);
-    if (display.isOff()) return ESUCCESS;
     display.draw();
+    return ESUCCESS;
+}
+
+err DisplayView::reset() {
+    if (!display.available()) return -ENODEV;
+    display.clearBuffer();
+    display.brightness = 255;
+    display.blank();
     return ESUCCESS;
 }

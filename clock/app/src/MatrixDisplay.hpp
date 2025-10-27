@@ -27,7 +27,7 @@ class MatrixDisplay {
     const struct device* device;
     struct display_capabilities capabilities;
     pixel_24 buffer[MAX_MATRIX_DISPLAY_BUFFER_SIZE] = {0};
-    pixel_24 temp_buffer[MAX_MATRIX_DISPLAY_BUFFER_SIZE] = {0};
+    pixel_24 draw_buffer[MAX_MATRIX_DISPLAY_BUFFER_SIZE] = {0};
     struct display_buffer_descriptor bufferDescriptor;
 
     bool blanked = true;
@@ -44,6 +44,7 @@ class MatrixDisplay {
     void setBuffer(const pixel_32* buf, uint16_t width, uint16_t height);
 
     void getBuffer(pixel_32* buf);
+    void clearBuffer();
 
     void draw();
 
@@ -51,10 +52,11 @@ class MatrixDisplay {
      * @brief Temporarily blanks the screen
      */
     void blank();
+    void unblank();
     void printInfo();
 
     bool available();
-    bool isOff();
+    bool isBlanked();
 };
 
 #endif  // MATRIX_DISPLAY_H

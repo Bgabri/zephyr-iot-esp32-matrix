@@ -50,7 +50,7 @@ pixel_24 MatrixDisplay::getPixel(uint16_t x, uint16_t y) {
     if (x >= width) return PIXEL_24_BLACK;
     if (y >= height) return PIXEL_24_BLACK;
 
-    return temp_buffer[y * width + x];
+    return buffer[y * width + x];
 }
 
 void MatrixDisplay::setBuffer(const pixel_32* buf, uint16_t width, uint16_t height) {
@@ -69,10 +69,16 @@ void MatrixDisplay::setBuffer(const pixel_32* buf, uint16_t width, uint16_t heig
 void MatrixDisplay::getBuffer(pixel_32* buf) {
     for (uint16_t y = 0; y < height; y++) {
         for (uint16_t x = 0; x < width; x++) {
-            buf[y * width + x].r = temp_buffer[y * width + x].r;
-            buf[y * width + x].g = temp_buffer[y * width + x].g;
-            buf[y * width + x].b = temp_buffer[y * width + x].b;
+            buf[y * width + x].r = buffer[y * width + x].r;
+            buf[y * width + x].g = buffer[y * width + x].g;
+            buf[y * width + x].b = buffer[y * width + x].b;
         }
+    }
+}
+
+void MatrixDisplay::clearBuffer() {
+    for (uint16_t i = 0; i < width * height; i++) {
+        buffer[i] = {0};
     }
 }
 
@@ -87,23 +93,35 @@ uint8_t div_u8(uint8_t v, uint8_t d) {
     return (uint8_t)((float)v / (float)d + 0.5f);
 }
 void MatrixDisplay::draw() {
+    if (blanked) return;
     for (uint16_t i = 0; i < width * height; i++) {
-        temp_buffer[i].r = div_u8(buffer[i].r, 256 - brightness);
-        temp_buffer[i].g = div_u8(buffer[i].g, 256 - brightness);
-        temp_buffer[i].b = div_u8(buffer[i].b, 256 - brightness);
+        draw_buffer[i].r = div_u8(buffer[i].r, 256 - brightness);
+        draw_buffer[i].g = div_u8(buffer[i].g, 256 - brightness);
+        draw_buffer[i].b = div_u8(buffer[i].b, 256 - brightness);
     }
 
-    blanked = false;
-    display_write(device, 0, 0, &bufferDescriptor, temp_buffer);
+    display_write(device, 0, 0, &bufferDescriptor, draw_buffer);
 }
 
 void MatrixDisplay::blank() {
-    for (uint16_t i = 0; i < width * height; i++) {
-        temp_buffer[i] = {0};
-    }
-
     blanked = true;
-    display_write(device, 0, 0, &bufferDescriptor, temp_buffer);
+    for (uint16_t i = 0; i < width * height; i++) {
+        draw_buffer[i] = {0};
+    }
+    display_write(device, 0, 0, &bufferDescriptor, draw_buffer);
+}
+
+void MatrixDisplay::unblank() {
+    blanked = false;
+    draw();
+}
+
+bool MatrixDisplay::available() {
+    return device != nullptr;
+}
+
+bool MatrixDisplay::isBlanked() {
+    return blanked;
 }
 
 void MatrixDisplay::printInfo() {
@@ -112,12 +130,4 @@ void MatrixDisplay::printInfo() {
     printk("\theight: %d\n", height);
     printk("\tpixel format: %08x\n", capabilities.current_pixel_format);
     printk("\tscreen info: %08x\n", capabilities.screen_info);
-}
-
-bool MatrixDisplay::available() {
-    return device != nullptr;
-}
-
-bool MatrixDisplay::isOff() {
-    return blanked || brightness == 0;
 }

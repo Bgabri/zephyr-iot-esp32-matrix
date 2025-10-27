@@ -70,8 +70,8 @@ type Error = {
 > {
 >   w: Int
 >   h: Int
->   brightness: Int
 >   blank: Bool 
+>   brightness: Int
 >   buffer: Array[Int]
 > }
 >  ```
@@ -97,6 +97,17 @@ type Error = {
 > 503: Display unavailable
 > ```
 
+
+### /display/unblank
+`PUT` Request:
+> Response:
+> ```
+> 200: Success
+> 400: Bad req
+> 500: Internal err
+> 503: Display unavailable
+> ```
+
 ### /display/blank
 `PUT` Request:
 > Response:
@@ -108,7 +119,7 @@ type Error = {
 > ```
 
 
-### /display/clear
+### /display/reset
 `PUT` Request:
 > Response:
 > ```
