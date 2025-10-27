@@ -1,6 +1,7 @@
 
 menu "Zephyr"
 source "Kconfig.zephyr"
+rsource "Kconfig.ap"
 
 endmenu
 

@@ -7,17 +7,17 @@
 
 LOG_MODULE_REGISTER(sensor_service);
 
-char json_str[32] = "{\"t\":23.5}";
-
 DYNAMIC_HTTP_HANDLER(temperature, "/temperature", BIT(HTTP_GET)) {
     if (status != HTTP_SERVER_DATA_FINAL) return 0;
+    char json_str[32] = "{\"t\":23.5}";
 
     response_ctx->status = HTTP_200_OK;
     response_ctx->body = (const uint8_t *)json_str;
     response_ctx->body_len = strlen(json_str);
     response_ctx->final_chunk = true;
 
-    SET_HTTP_HEADER(response_ctx, 0, "Content-Type", "application/json");
+    SET_HTTP_JSON_HEADER(response_ctx);
+
     return 0;
 }
 

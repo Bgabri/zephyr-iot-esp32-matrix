@@ -1,0 +1,20 @@
+
+menu "configurations for the wifi access point"
+
+config AP_IP_ADDRESS
+    string "the ip address of the AP network"
+    default "192.168.4.1"
+
+config AP_NETMASK
+    string "the netmask of ip address for the AP network"
+    default "255.255.255.0"
+
+config AP_SSID
+    string "the ssid of the AP network"
+    default "zephyr-ap"
+
+config AP_PSK
+    string "the pre shared ket of the AP network"
+    default ""
+
+endmenu
