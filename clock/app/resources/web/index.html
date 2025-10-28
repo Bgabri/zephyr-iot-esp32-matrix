@@ -14,8 +14,11 @@
         <div id="controls">
             <label>Color: <input type="color" id="color-picker" value="#ff0000"></label>
             <label>Brightness: <input type="range" id="brightness-range" min="0" max="255" value="255"></label>
+            <label class="switch" title="Toggle display blank">
+                <input type="checkbox" id="blank-toggle" />
+                <span class="slider"></span>
+            </label>
             <button id="reset-button">Reset</button>
-            <button id="blank-button">OFF</button>
         </div>
         <div id="display">
             <div id="matrix"></div>

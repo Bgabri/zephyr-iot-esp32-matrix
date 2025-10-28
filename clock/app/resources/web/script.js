@@ -64,10 +64,13 @@ function intToRgb(n) {
 
 const colorPicker = document.getElementById('color-picker');
 const brightnessInput = document.getElementById('brightness-range');
-const toggleButton = document.getElementById('blank-button');
+const toggleButton = document.getElementById('blank-toggle');
 const resetButton = document.getElementById('reset-button');
 const matrixElement = document.getElementById('matrix');
 const statusElement = document.getElementById('status');
+
+let brightnessDebounceTimer = null;
+const BRIGHTNESS_DEBOUNCE_MS = 150;
 
 function setStatus(msg) {
     statusElement.textContent = msg || '';
@@ -76,7 +79,12 @@ function setStatus(msg) {
 
 function onBrightnessChange(event) {
     const brightness = parseInt(event.target.value);
-    api.setBrightness(brightness);
+
+    if (brightnessDebounceTimer) clearTimeout(brightnessDebounceTimer);
+    brightnessDebounceTimer = setTimeout(() => {
+        api.setBrightness(brightness);
+        brightnessDebounceTimer = null;
+    }, BRIGHTNESS_DEBOUNCE_MS);
 }
 
 
@@ -131,23 +139,17 @@ function createGrid(div, width, height) {
     });
 }
 
-
 function onReset() {
     api.reset();
     setup();
 }
 
-
-function onToggle() {
-    const isBlank = toggleButton.dataset.blank === 'false';
-    api.toggleBlank(isBlank)
-
-    toggleButton.dataset.blank = isBlank ? 'true' : 'false';
-    toggleButton.textContent = isBlank ? 'ON' : 'OFF';
+function onToggle(event) {
+    const blank = !event.target.checked;
+    api.toggleBlank(blank);
 }
 
-
-toggleButton.addEventListener('click', onToggle);
+toggleButton.addEventListener('change', onToggle);
 resetButton.addEventListener('click', onReset);
 brightnessInput.addEventListener('input', onBrightnessChange);
 setStatus('Ready');
@@ -162,9 +164,7 @@ async function setup() {
         let color = intToRgb(info.buffer[info.w * y + x]);
         cell.style.background = `rgb(${color.r}, ${color.g}, ${color.b})`;
     }
-    toggleButton.dataset.blank = info.blank ? 'true' : 'false';
-    toggleButton.textContent = info.blank ? 'ON' : 'OFF';
-
+    toggleButton.checked = !info.blank;
     brightnessInput.value = info.brightness;
 }
 
