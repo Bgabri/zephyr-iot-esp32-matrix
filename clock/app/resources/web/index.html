@@ -1,23 +1,29 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
-    <title>iot light</title>
-    <!-- <link rel="icon" href="temp-pfp.svg" type="image/svg+xml"> -->
-    <link rel="stylesheet" href="style.css" type="text/css">
-    <link rel="script" href="script.js" type="text/js">
+    <meta charset="utf-8" />
+    <title>Matrix Controller</title>
+    <link rel="stylesheet" href="style.css" />
 </head>
 
 <body>
-    <div id="content">
-        <div id="display">
-        </div>
+    <div id="app">
+        <h1>Matrix Controller</h1>
+
         <div id="controls">
-            <div id="colorpicker">
-            </div>
-            <button id="blank-togle">OFF</button>
+            <label>Color: <input type="color" id="color-picker" value="#ff0000"></label>
+            <label>Brightness: <input type="range" id="brightness-range" min="0" max="255" value="255"></label>
+            <button id="reset-button">Reset</button>
+            <button id="blank-button">OFF</button>
         </div>
+        <div id="display">
+            <div id="matrix"></div>
+        </div>
+        <div id="status"></div>
     </div>
+
+    <script src="script.js"></script>
 </body>
 
 </html>

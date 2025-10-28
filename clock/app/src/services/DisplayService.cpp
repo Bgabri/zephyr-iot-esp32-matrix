@@ -40,7 +40,7 @@ DYNAMIC_HTTP_HANDLER(display, "/display", BIT(HTTP_GET) | BIT(HTTP_PUT)) {
     if (status != HTTP_SERVER_DATA_FINAL) return 0;
     data_len = 0;
 
-    display_info_json info = {-1, -1, (bool)-1, -256};
+    display_info_json info = {};
     err ret;
     response_ctx->status = HTTP_200_OK;
     response_ctx->final_chunk = true;
@@ -64,15 +64,16 @@ http_get:
     return 0;
 http_put:
 
-    ret = json_obj_parse((char*)data, strlen((char*)data), display_info_descr, ARRAY_SIZE(display_info_descr), &info);
-    HTTP_SERVICE_HANDLE_ERROR(ret);
+    int64_t mask = json_obj_parse((char*)data, strlen((char*)data), display_info_descr, ARRAY_SIZE(display_info_descr), &info);
+    HTTP_SERVICE_HANDLE_ERROR(mask);
 
-    HTTP_SERVICE_HANDLE_ERROR(displayView->toggleBlank(info.blank));
-    if (info.brightness != -256) {
-        // TODO: better method to check for non set values
+    if ((mask & BIT(2))) {
+        HTTP_SERVICE_HANDLE_ERROR(displayView->toggleBlank(info.blank));
+    }
+    if ((mask & BIT(3))) {
         HTTP_SERVICE_HANDLE_ERROR(displayView->set_brightness(info.brightness));
     }
-    if (info.buffer_len > 0) {
+    if ((mask & BIT(4)) && info.buffer_len > 0) {
         HTTP_SERVICE_HANDLE_ERROR(displayView->set_buffer(info.buffer, info.buffer_len));
     }
     return 0;
@@ -132,8 +133,12 @@ http_get:
     response_ctx->body_len = strlen(json_str);
     return 0;
 http_put:
-    ret = json_obj_parse((char*)request_ctx->data, request_ctx->data_len, pixel_24_descr, ARRAY_SIZE(pixel_24_descr), &pxl);
-    HTTP_SERVICE_HANDLE_ERROR(ret);
+    int64_t mask = json_obj_parse((char*)request_ctx->data, request_ctx->data_len, pixel_24_descr, ARRAY_SIZE(pixel_24_descr), &pxl);
+    HTTP_SERVICE_HANDLE_ERROR(mask);
+    if (mask != 0x07) {
+        http_server_handle_error(EINVAL, response_ctx);
+        return 0;
+    }
     HTTP_SERVICE_HANDLE_ERROR(displayView->set_pixel(x, y, pxl));
     return 0;
 }

@@ -204,5 +204,14 @@ err DisplayView::reset() {
     display.clearBuffer();
     display.brightness = 255;
     display.blank();
+
+    nvs.write(NVS_ID_MATRIX_BRIGHTNESS, &display.brightness, 1);
+    bool blank = display.isBlanked();
+    nvs.write(NVS_ID_MATRIX_BLANK, &blank, 1);
+
+    pixel_32 temp_buf[MAX_MATRIX_DISPLAY_BUFFER_SIZE] = {0};
+    display.getBuffer(temp_buf);
+    nvs.write(NVS_ID_MATRIX_BUFFER, temp_buf, sizeof(temp_buf));
+
     return ESUCCESS;
 }
