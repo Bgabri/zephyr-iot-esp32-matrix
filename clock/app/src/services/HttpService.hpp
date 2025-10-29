@@ -36,7 +36,8 @@
 
 namespace HttpService {
 extern char* headers[16];
-void start(DisplayView* display);
+void init(DisplayView* display);
+void start();
 void stop();
 };  // namespace HttpService
 

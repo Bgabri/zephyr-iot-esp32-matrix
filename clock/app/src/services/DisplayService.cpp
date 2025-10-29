@@ -173,7 +173,9 @@ DYNAMIC_HTTP_HANDLER(display_reset, "/display/reset", BIT(HTTP_PUT)) {
 namespace DisplayService {
 DisplayView* displayView;
 
-void start(DisplayView* view) {
+void init(DisplayView* view) {
     displayView = view;
 }
+void start() {}
+void stop() {}
 }  // namespace DisplayService

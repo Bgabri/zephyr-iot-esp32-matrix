@@ -22,5 +22,7 @@ DYNAMIC_HTTP_HANDLER(temperature, "/temperature", BIT(HTTP_GET)) {
 }
 
 namespace SensorService {
+void init() {}
 void start() {}
+void stop() {}
 }  // namespace SensorService

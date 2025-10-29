@@ -24,10 +24,7 @@ int main() {
     WiFiAP ap("free phone explosion service", "good job");
     ap.enable();
 
-    // DisplayView* display = DisplayView::getInstance();
-    // HttpService::start(display);
-    DisplayView display;
-    HttpService::start(&display);
+    HttpService::init(&displayView);
     k_sleep(K_FOREVER);
     return 0;
 }

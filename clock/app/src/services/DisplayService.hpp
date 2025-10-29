@@ -4,7 +4,9 @@
 
 namespace DisplayService {
 extern DisplayView* displayView;
-void start(DisplayView* display);
+void init(DisplayView* display);
+void start();
+void stop();
 }  // namespace DisplayService
 
 #endif
