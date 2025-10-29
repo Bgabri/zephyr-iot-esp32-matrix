@@ -3,7 +3,7 @@
 
 #include <zephyr/net/wifi_mgmt.h>
 
-#include "error.h"
+#include "errors.h"
 #include "wifi.hpp"
 
 #define DEFAULT_NET_EVENT_WIFI_AP_MASK                                    \

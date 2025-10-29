@@ -6,7 +6,7 @@
 #include <zephyr/logging/log.h>
 #include <zephyr/sys/byteorder.h>
 
-#include "error.h"
+#include "errors.h"
 
 LOG_MODULE_REGISTER(qmi);
 // LOG_MODULE_REGISTER(qmi, LOG_LEVEL_DBG);

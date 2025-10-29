@@ -8,7 +8,7 @@
 #include <zephyr/logging/log.h>
 #include <zephyr/storage/flash_map.h>
 
-#include "error.h"
+#include "errors.h"
 
 LOG_MODULE_REGISTER(nvs);
 

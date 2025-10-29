@@ -4,7 +4,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
-#include "error.h"
+#include "errors.h"
 #include "utils.hpp"
 LOG_MODULE_REGISTER(sensor_view);
 

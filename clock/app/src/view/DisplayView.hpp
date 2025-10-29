@@ -2,7 +2,7 @@
 #define DISPLAY_VIEW_HPP
 
 #include "MatrixDisplay.hpp"
-#include "error.h"
+#include "errors.h"
 #include "nvs.hpp"
 
 class DisplayView {

@@ -5,7 +5,7 @@
 
 #include "Assets.hpp"
 #include "MatrixDisplay.hpp"
-#include "error.h"
+#include "errors.h"
 #include "nvs.hpp"
 
 #define TWO_PI 6.283185307179586f

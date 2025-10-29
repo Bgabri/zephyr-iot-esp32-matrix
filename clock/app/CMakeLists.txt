@@ -13,7 +13,7 @@ zephyr_library_include_directories(
 )
 
 zephyr_library_sources(
-    src/error.c
+    src/errors.c
     src/MatrixDisplay.cpp
     src/nvs.cpp
     src/utils.cpp

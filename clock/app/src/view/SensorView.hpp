@@ -1,7 +1,7 @@
 #ifndef SENSOR_VIEW_HPP
 #define SENSOR_VIEW_HPP
 
-#include "error.h"
+#include "errors.h"
 #include "utils.hpp"
 
 Null<float> die_temp(const struct device* sensor);

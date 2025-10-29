@@ -6,7 +6,7 @@
 #include <zephyr/fs/nvs.h>
 #include <zephyr/storage/flash_map.h>
 
-#include "error.h"
+#include "errors.h"
 
 #define NVS_DEFAULT_PARTITION storage_partition
 #define NVS_DEFAULT_PARTITION_DEVICE FIXED_PARTITION_DEVICE(NVS_DEFAULT_PARTITION)

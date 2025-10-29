@@ -4,7 +4,7 @@
 #include <zephyr/logging/log.h>
 #include <zephyr/net/dhcpv4_server.h>
 
-#include "error.h"
+#include "errors.h"
 
 LOG_MODULE_REGISTER(wifi_ap);
 

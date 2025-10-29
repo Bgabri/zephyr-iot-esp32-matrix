@@ -7,7 +7,7 @@
 
 #include "HttpService.hpp"
 #include "MatrixDisplay.hpp"
-#include "error.h"
+#include "errors.h"
 
 LOG_MODULE_REGISTER(display_service);
 using namespace DisplayService;
