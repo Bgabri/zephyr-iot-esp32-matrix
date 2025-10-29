@@ -2,13 +2,19 @@
 #define SENSOR_VIEW_HPP
 
 #include "error.h"
+#include "utils.hpp"
+
+Null<float> die_temp(const struct device* sensor);
 
 class SensorView {
    private:
-   public:
+    const struct device* cpuTempSensor;
 
-   err get_cpu_temp(float &temp);
-//    static ret get_accel()
+   public:
+    SensorView();
+
+    err get_cpu_temp(float& temp);
+    //    static ret get_accel()
 };
 
 #endif  // SENSOR_VIEW_HPP

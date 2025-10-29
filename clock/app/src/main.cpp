@@ -1,8 +1,8 @@
-#include <zephyr/drivers/sensor.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
 #include "DisplayView.hpp"
+#include "SensorView.hpp"
 #include "HttpService.hpp"
 #include "MatrixDisplay.hpp"
 #include "WiFiAP.hpp"
@@ -11,6 +11,8 @@
 #include "utils.hpp"
 
 LOG_MODULE_REGISTER(main);
+
+DisplayView displayView;
 
 int main() {
     NVS nvs;
@@ -28,3 +30,34 @@ int main() {
     k_sleep(K_FOREVER);
     return 0;
 }
+
+void temp_monitor() {
+    const struct device* tempSensor = DEVICE_DT_GET(DT_ALIAS(die_temp0));
+
+    if (!device_is_ready(tempSensor)) {
+        LOG_ERR("Temperature sensor device is not ready");
+        return;
+    }
+
+    bool overheating = false;
+    while (1) {
+        k_msleep(500);
+        Null<float> temp = die_temp(tempSensor);
+        if (!temp) {
+            LOG_ERR("Die Temp unavailable");
+            continue;
+        }
+
+        if (overheating && temp.get() < 60) {
+            overheating = false;
+            displayView.toggleBlank(false);
+        } else if (!overheating && temp.get() >= 75) {
+            overheating = true;
+            displayView.toggleBlank(true);
+        }
+    }
+}
+
+K_THREAD_DEFINE(temp_thread, 1024, temp_monitor,
+                nullptr, nullptr, nullptr,
+                7, 0, 0);
